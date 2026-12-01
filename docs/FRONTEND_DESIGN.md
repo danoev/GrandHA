@@ -1,8 +1,8 @@
 # Sidebar and Programmer design
 
-## Local Programmer proposal
+## Local Programmer studies
 
-The review checkout brings fixture number, selection order, reported Home Assistant output and blind values into one register. In the six-pendant example, the even fixtures are selected for the next edit while all six retain their programmed values. The proposal covers the Programmer and the step-effect editor opened from it. The owner will decide whether to adopt the design and extend it to other workspaces. [Desktop screenshot](design/after-programmer-desktop.png) · [Interactive review and acceptance evidence](design/REVIEW.md) · [Proposed design system](../DESIGN.md)
+The owner rejected the first proposal at `524748a`. The current comparison includes a fixture worksheet, a creative studio with a selectable lighting plot, and a banked fader surface. The approval decision concerns layout, operation and visual identity. The integration and historical design records remain available for reference. [Three working studies and screenshots](design/concepts/README.md) · [Historical Programmer review](design/REVIEW.md)
 
 ## Released workspace in 0.1.0-beta.2
 

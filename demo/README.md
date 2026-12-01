@@ -4,7 +4,9 @@ Run `python3 demo/server.py` from the repository root and open [the local progra
 
 The sample patch contains six RGBWW kitchen pendants. Ten additional simulated lights appear in **Patch**. Live preview, Identify, executor Go and playback all target this server’s in-memory fixtures. The standalone adapter has no Home Assistant connection. It uses the integration’s actual repository, compiler, engine and dispatcher. Reloading the browser preserves saved programming and active playbacks. Exiting the server clears the demo.
 
-For the proposed Programmer design, open [the six-pendant blind example](http://127.0.0.1:8787/?workspace=programmer&example=alternating) or [start with an empty programmer](http://127.0.0.1:8787/?workspace=programmer). These links use the default port. The example loads temporary red and green values at 60% into your browser. Select **Simulate look** to audition them on screen, or **Store** to keep the look in the local demo session. [Design review and screenshots](../docs/design/REVIEW.md)
+The three current design studies run separately with `python3 demo/concept_server.py`. [Compare the working studies](http://127.0.0.1:8794/) · [Review guide](../docs/design/concepts/README.md)
+
+For the previous Programmer proposal, open [the six-pendant blind example](http://127.0.0.1:8787/?workspace=programmer&example=alternating) or [start with an empty programmer](http://127.0.0.1:8787/?workspace=programmer). These links use the default port. The example loads temporary red and green values at 60% into your browser. Select **Simulate look** to audition them on screen, or **Store** to keep the look in the local demo session. [Design review and screenshots](../docs/design/REVIEW.md)
 
 ## Record and recall an alternating look
 

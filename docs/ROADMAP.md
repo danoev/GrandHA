@@ -15,7 +15,7 @@ The initial vertical implementation covers configuration, patching and capabilit
 
 ## Programmer design review
 
-The local proposal is ready for the owner to try with six synthetic pendants. Review the fixture register, blind values, step timing and live controls on desktop, tablet and phone. Owner approval of this design is the next decision before applying its patterns to Patch, Library, Sequences or Playbacks. Publishing a future version requires separate release approval. The public reference for comparison is the immutable **0.1.0-beta.2** tag. [Review and screenshots](design/REVIEW.md) · [Released interface audit](design/AUDIT.md)
+The first Programmer proposal was rejected on visual and interaction design grounds. Three local workstations now implement the same programming exercise with different layouts and controls. The owner will select a direction for interactive refinement before design consolidation or wider implementation. Distribution requires separate approval. [Concept comparison](design/concepts/README.md) · [First proposal](design/REVIEW.md) · [Released interface audit](design/AUDIT.md)
 
 ## Subsequent implementation
 

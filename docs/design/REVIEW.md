@@ -1,6 +1,6 @@
 # GrandHA Programmer owner review
 
-**Phase 4 is ready for evaluation.** The proposed Programmer lets you compare what each lamp reports with what you have staged, record distinct values for an ordered selection, and inspect the timing of a chase before assigning it to playback. The review uses synthetic fixtures and the GrandHA backend. [Open the six-pendant example](http://127.0.0.1:8793/?workspace=programmer&example=alternating)
+**Historical review of commit `524748a`.** The owner rejected this visual direction. The [three subsequent Programmer studies](concepts/README.md) are the current comparison. The proposed Programmer lets you compare what each lamp reports with what you have staged, record distinct values for an ordered selection, and inspect the timing of a chase before assigning it to playback. The review uses synthetic fixtures and the GrandHA backend. [Open the six-pendant example](http://127.0.0.1:8793/?workspace=programmer&example=alternating)
 
 ## Operate the desk
 
