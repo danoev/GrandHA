@@ -19,3 +19,9 @@ dist/
 secrets.yaml
 home-assistant.log*
 home-assistant_v2.db*
+
+# Impeccable's per-session findings and personal settings
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+.impeccable/hook.pending.json
+.impeccable/hook.audit*

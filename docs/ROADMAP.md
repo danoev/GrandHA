@@ -13,6 +13,10 @@ The initial vertical implementation covers configuration, patching and capabilit
 | 5 | Owner hardware trial and professional review | Test a small non-critical group, record native fade, rate and restoration behaviour, and have a lighting professional complete the operator rubric. |
 | 6 | Candidate for stable release | Address repeatable reliability/accessibility issues, validate supported physical setups, test backup/rollback, and publish release notes and compatibility records after owner approval. |
 
+## Programmer design review
+
+The local proposal is ready for the owner to try with six synthetic pendants. Review the fixture register, blind values, step timing and live controls on desktop, tablet and phone. Owner approval of this design is the next decision before applying its patterns to Patch, Library, Sequences or Playbacks. Publishing a future version requires separate release approval. The public reference for comparison is the immutable **0.1.0-beta.2** tag. [Review and screenshots](design/REVIEW.md) · [Released interface audit](design/AUDIT.md)
+
 ## Subsequent implementation
 
 1. Improve compatibility using reproducible physical observations. Prioritise fixture capability correction, safe restoration, external takeover and dispatcher performance before adding transport features.

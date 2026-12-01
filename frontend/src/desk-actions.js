@@ -1,4 +1,5 @@
 import { draftEffect, colourKey, targetRows } from './model.js';
+import { deskKelvinRange } from './programmer.js';
 function editable(row) {
   const value = structuredClone(row);
   for (const k of ['entity_id', 'schema_version', 'created_at', 'updated_at']) delete value[k];
@@ -24,6 +25,24 @@ export function deskInputEvent(ui, el, commit) {
   const key = el.dataset.desk;
   if (!key) return false;
   const v = el.value;
+  if (key === 'fixtureFilter' || key === 'groupFilter' || key === 'presetFilter') {
+    ui.desk[key] = v;
+    ui.render();
+    return true;
+  }
+  if (key === 'attrPct' || key === 'attrFader') {
+    ui.desk.attrPct = v;
+    const otherKey = key === 'attrPct' ? 'attrFader' : 'attrPct';
+    ui.shadowRoot.querySelector('[data-desk="' + otherKey + '"]').value = v;
+    return true;
+  }
+  if (key === 'motionTemplate') {
+    if (commit) {
+      ui.desk.setMotionTemplate(v);
+      ui.render();
+    }
+    return true;
+  }
   if (key === 'placeId' || key === 'execPage' || key === 'placeX' || key === 'placeY') ui[key] = v;
   else if (key.startsWith('exec')) {
     const prop = { execName: 'name', execNum: 'number', execOccasion: 'page', execEffect: 'effect_id' }[
@@ -38,6 +57,15 @@ export function deskInputEvent(ui, el, commit) {
     ui.auxDirty = true;
   } else {
     ui.desk[key] = v;
+    if (key === 'attrRGB') {
+      const readout = ui.shadowRoot.querySelector('[data-colour-readout]');
+      if (readout) readout.textContent = v.toUpperCase();
+    }
+    if (key === 'motionFade' || key === 'motionHold') {
+      ui.shadowRoot.querySelector('[data-cycle-readout]').textContent = ui.desk.motionCaption();
+      ui.shadowRoot.querySelector('[data-act="desk-guided"]').disabled =
+        ui.desk.motionDuration() == null || !ui.data.fixtures.length;
+    }
     if (commit && key === 'recallId') ui.desk.recallCue = 0;
     if (commit && ['recordDest', 'recallId', 'recordType'].includes(key))
       ui.desk.destRevision = ui.data.revision;
@@ -159,6 +187,12 @@ function position(ui, x, y) {
 export async function deskAction(ui, action, id) {
   const p = ui.desk,
     d = ui.data;
+  if (action === 'jump') {
+    const bank = ui.shadowRoot.querySelector('.' + CSS.escape(id));
+    bank?.querySelector('h3')?.focus({ preventScroll: true });
+    bank?.scrollIntoView({ block: 'start' });
+    return;
+  }
   if (action === 'fixture') p.toggle(id);
   else if (action === 'group') {
     const g = locate(d.groups, id, 'group');
@@ -186,9 +220,12 @@ export async function deskAction(ui, action, id) {
   else if (action === 'power') p.apply({ power: p.attrPower || 'on' });
   else if (action === 'colour') {
     const mode = p.attrMode;
-    if (mode === 'color_temp_kelvin')
-      p.apply({ [mode]: rangeValue(p.attrKelvin, 'Kelvin', 500, 40000, true) });
-    else {
+    if (mode === 'color_temp_kelvin') {
+      const targets = new Set(p.selected);
+      const [min, max] = deskKelvinRange(d.fixtures.filter((f) => targets.has(f.id)));
+      if (min > max) throw Error('No shared Kelvin range. Select a smaller group.');
+      p.apply({ [mode]: rangeValue(p.attrKelvin, 'Kelvin', min, max, true) });
+    } else {
       if (!['rgb_color', 'rgbw_color', 'rgbww_color'].includes(mode) || !/^#[a-f\d]{6}$/i.test(p.attrRGB))
         throw Error('Choose an RGB colour.');
       const rgb = p.attrRGB
@@ -214,12 +251,24 @@ export async function deskAction(ui, action, id) {
     p.recallId = id;
     p.recallCue = 0;
     ui.notice = 'Choose the cue to recall.';
+  } else if (action === 'simulate-look') {
+    const effect = p.asEffect(p.recordName || 'Programmer look');
+    ui.begin('effects', effect);
+    ui.view = 'Programmer';
+    ui.render();
+    await ui.simulate(effect);
+    return;
   } else if (action === 'guided' || action === 'sequence-new') {
     const effect =
       action === 'sequence-new'
         ? { ...draftEffect('Bedtime fade'), name: 'New sequence', progression: 'manual' }
-        : draftEffect();
+        : draftEffect(p.motionTemplate);
     if (action === 'guided') {
+      if (!d.fixtures.length) throw Error('Patch fixtures before building an effect.');
+      if (p.motionDuration() == null) throw Error(p.motionCaption());
+      effect.fade = rangeValue(p.motionFade, 'Fade', 0, 86400);
+      effect.hold = rangeValue(p.motionHold, 'Hold', 0, 86400);
+      effect.distribution = p.motionDistribution;
       const g = d.groups.find((g) => g.id === p.group);
       if (g && JSON.stringify(g.fixture_ids) === JSON.stringify(p.selected)) {
         delete effect.fixture_ids;
@@ -237,6 +286,9 @@ export async function deskAction(ui, action, id) {
       gen = ui.generation;
     const plan = await ui.api('control', { action: 'simulate', effect });
     const mode = ui.hasAttribute('demo') ? 'simulated' : 'real';
+    const targets = new Set(plan.fixture_ids);
+    const available = d.fixtures.filter((f) => targets.has(f.id) && f.available).length;
+    const coverage = available === targets.size ? '' : ' (' + available + ' currently available)';
     if (
       epoch !== ui.stopEpoch ||
       !window.confirm(
@@ -245,7 +297,9 @@ export async function deskAction(ui, action, id) {
             plan.fixture_ids.length +
             ' ' +
             mode +
-            ' fixtures? The snapshot expires after ' +
+            ' fixtures' +
+            coverage +
+            '? The snapshot expires after ' +
             d.settings.preview_timeout +
             ' seconds.',
           ...plan.warnings,
@@ -355,9 +409,11 @@ export async function deskAction(ui, action, id) {
     if (gen === ui.generation && epoch === ui.stopEpoch && ui.isConnected)
       await ui.control('go', { effect_id: id });
   } else if (action === 'restore') {
+    const targets = ui.targetNames(d.playbacks);
     if (
       !window.confirm(
-        'Stop active GrandHA output and restore the affected fixtures to their captured states?',
+        'Stop active GrandHA output and restore eligible fixtures to their captured states?\n\n' +
+          (targets ? 'Last reported targets: ' + targets : 'No active fixtures were reported.'),
       )
     )
       return;
@@ -366,5 +422,23 @@ export async function deskAction(ui, action, id) {
     ui.deskLive = null;
     ui.liveId = null;
   }
+  if (
+    [
+      'fixture',
+      'group',
+      'preset',
+      'all',
+      'odd',
+      'even',
+      'invert',
+      'previous',
+      'next',
+      'area',
+      'patch',
+      'recall',
+      'layout-use',
+    ].includes(action)
+  )
+    p.readSelection();
   ui.render();
 }

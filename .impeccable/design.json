@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T23:02:27.567495+00:00",
+  "title": "GrandHA Programmer \u00b7 proposed",
+  "extensions": {
+    "breakpoints": [
+      {
+        "name": "Navigation gets a second row",
+        "value": "1050px"
+      },
+      {
+        "name": "Compact register and banks",
+        "value": "730px"
+      },
+      {
+        "name": "Workspace menu",
+        "value": "700px"
+      }
+    ],
+    "typographyMeta": {
+      "reading": {
+        "displayName": "Lighting data",
+        "purpose": "Fixture addresses, selection order, cue numbers, channel values and timing"
+      }
+    },
+    "shadows": [],
+    "motion": []
+  },
+  "components": [
+    {
+      "name": "Ordered fixture row",
+      "kind": "button",
+      "description": "A selectable fixture shows reported output and its independent blind values. Selection uses a numbered marker and a pressed state."
+    },
+    {
+      "name": "Preset key",
+      "kind": "button",
+      "description": "The number and name identify reusable attributes. Only a programmed colour supplies the swatch."
+    },
+    {
+      "name": "Compiled timing",
+      "kind": "custom",
+      "description": "Widths represent nominal compiled frame durations. Manual sequences advance on Go."
+    }
+  ],
+  "narrative": {
+    "overview": "Read the buffer alongside the reported light. Give audition, recording and recall their own explicit actions.",
+    "rules": [
+      {
+        "name": "Output boundary",
+        "body": "Selection and editing send no physical light commands. Audition has named targets and an explicit release.",
+        "section": "components"
+      }
+    ]
+  }
+}

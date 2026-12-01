@@ -56,9 +56,25 @@ async def check_panel() -> None:
                         boot = await home.call(ws, "lighting_studio/bootstrap")
                         assert len(boot["fixtures"]) == 1
                         assert boot["fixtures"][0]["state"] != "on"
-                    print(
-                        "Real Home Assistant sidebar opened; one discovered fixture patched with no light activation."
-                    )
+                        await panel.get_by_role("button", name="Programmer", exact=True).click()
+                        fixture = panel.locator('[data-act="desk-fixture"]')
+                        await fixture.click()
+                        assert await fixture.get_attribute("aria-pressed") == "true"
+                        await panel.locator('[data-desk="attrPct"]').fill("42")
+                        await panel.locator('[data-act="desk-intensity"]').click()
+                        await fixture.get_by_text("42%", exact=True).wait_for()
+                        await page.set_viewport_size({"width": 390, "height": 844})
+                        menu = panel.get_by_role("button", name="Toggle navigation")
+                        await menu.click()
+                        await panel.locator('nav [data-act="ha-menu"]').wait_for()
+                        await page.keyboard.press("Escape")
+                        assert await menu.get_attribute("aria-expanded") == "false"
+                        assert await panel.locator('[data-act="stop-all"]').is_visible()
+                        updated = await home.call(ws, "lighting_studio/bootstrap")
+                        assert updated["fixtures"][0]["state"] == boot["fixtures"][0]["state"]
+                        assert updated["diagnostics"]["commands"] == boot["diagnostics"]["commands"]
+                        assert not updated["playbacks"]
+                    print("Real Home Assistant panel passed patch, blind intensity edit and phone navigation checks.")
                 except Exception:
                     print("Last browser location:", page.url.split("?")[0])
                     print("Visible headings:", (await page.get_by_role("heading").all_text_contents())[:12])

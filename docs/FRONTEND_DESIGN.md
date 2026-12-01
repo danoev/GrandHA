@@ -1,5 +1,11 @@
 # Sidebar and Programmer design
 
+## Local Programmer proposal
+
+The review checkout brings fixture number, selection order, reported Home Assistant output and blind values into one register. In the six-pendant example, the even fixtures are selected for the next edit while all six retain their programmed values. The proposal covers the Programmer and the step-effect editor opened from it. The owner will decide whether to adopt the design and extend it to other workspaces. [Desktop screenshot](design/after-programmer-desktop.png) · [Interactive review and acceptance evidence](design/REVIEW.md) · [Proposed design system](../DESIGN.md)
+
+## Released workspace in 0.1.0-beta.2
+
 The integration ships one self-contained module. The desktop workspace brings numbered group and preset pools, fixture selection, attribute controls, recording and physical output controls together. Overview provides the first-run patch entry. Users can open the Programmer directly from the workspace navigation. Home Assistant supplies authentication and its theme. Labels, fixture numbers and selection ordinals accompany colour rather than relying on swatches alone.
 
 | Workspace | Main task |

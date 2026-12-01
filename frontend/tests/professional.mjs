@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 
-export async function professionallyProgramme(page, nav, act, state, root, captures) {
+export async function professionallyProgramme(page, nav, act, state, captureDir) {
   const first = await state();
   const group = first.groups.find((g) => g.name === 'Kitchen pendants');
   const preset = (name) => first.presets.find((p) => p.name === name).id;
@@ -30,6 +30,8 @@ export async function professionallyProgramme(page, nav, act, state, root, captu
   await button('preset', preset('60% intensity'));
   await act('desk-even');
   await button('preset', preset('Green'));
+  assert.equal(await input('attrRGB').inputValue(), '#00ff00');
+  assert.equal(await input('attrPct').inputValue(), '60');
   await input('recordName').fill('Christmas alternating look');
   await act('desk-store');
   const version = await state(),
@@ -74,6 +76,8 @@ export async function professionallyProgramme(page, nav, act, state, root, captu
   assert.match(await page.locator('[data-act="desk-fixture"]').nth(1).innerText(), /#00FF00/);
   await act('desk-live');
   const oldLease = (await state()).playbacks[0].id;
+  assert.match(await page.locator('[data-live-banner]').innerText(), /Simulated live preview active/);
+  assert.match(await page.locator('[data-preview-targets]').innerText(), /Pendant 06/);
   await input('attrPct').fill('42');
   await act('desk-intensity');
   await act('desk-reapply');
@@ -88,6 +92,13 @@ export async function professionallyProgramme(page, nav, act, state, root, captu
   await page.locator('[data-bind="name"]').fill('Party chase');
   await act('simulate');
   assert.equal(await page.evaluate(() => document.querySelector('grandha-panel').plan.cycle_duration), 10);
+  assert.equal(await page.locator('.compiled-timing li').count(), 2);
+  assert.match(await page.locator('.compiled-timing figcaption').innerText(), /10 s/);
+  if (captureDir) {
+    await act('pause-sim');
+    await page.locator('grandha-panel main').evaluate((main) => main.scrollTo(0, 0));
+    await page.screenshot({ path: captureDir + '/after-effect-editor.png' });
+  }
   await act('stop-sim');
   await act('save');
   const chase = (await state()).effects.find((e) => e.name === 'Party chase');
@@ -100,7 +111,10 @@ export async function professionallyProgramme(page, nav, act, state, root, captu
   await page.locator('.executors [data-act="play"][data-id="' + chase.id + '"]').click();
   await page.waitForFunction(() => !document.querySelector('grandha-panel').busy);
   assert.equal((await state()).playbacks[0].id, chase.id);
-  await act('desk-restore');
+  const [restoreDialog] = await Promise.all([page.waitForEvent('dialog'), act('desk-restore')]);
+  assert.match(restoreDialog.message(), /Pendant 01/);
+  assert.match(restoreDialog.message(), /Pendant 06/);
+  assert.doesNotMatch(restoreDialog.message(), /Accent/);
   assert.equal((await state()).playbacks.length, 0);
   console.log('PASS professional A, B, D and seasonal executor assignment, launch and restore');
   await nav('Programmer');
@@ -156,7 +170,7 @@ export async function professionallyProgramme(page, nav, act, state, root, captu
   );
 }
 
-export async function captureProgrammer(page, nav, act, root) {
+export async function captureProgrammer(page, nav, act, root, designReview = false) {
   await nav('Programmer');
   const desk = (name) => page.locator('[data-act="desk-' + name + '"]');
   await desk('group').filter({ hasText: 'Kitchen pendants' }).click();
@@ -165,13 +179,15 @@ export async function captureProgrammer(page, nav, act, root) {
   await act('desk-even');
   await desk('preset').filter({ hasText: 'Green' }).click();
   await page.locator('[data-desk="recordName"]').fill('Christmas alternating look');
-  await mkdir(root + 'docs/screenshots', { recursive: true });
+  const directory = root + (designReview ? 'docs/design' : 'docs/screenshots');
+  await mkdir(directory, { recursive: true });
   for (const [width, height] of [
     [1440, 900],
     [768, 1024],
     [1024, 768],
     [1920, 1080],
     [390, 844],
+    [320, 640],
   ]) {
     await page.setViewportSize({ width, height });
     const overflow = await page.evaluate(() => {
@@ -179,11 +195,82 @@ export async function captureProgrammer(page, nav, act, root) {
       return main.scrollWidth - main.clientWidth;
     });
     assert.ok(overflow <= 1, 'Programmer exceeds viewport at ' + width);
-    if (width === 390 || width === 1440)
+    const device = { 390: 'phone', 768: 'tablet', 1440: 'desktop' }[width];
+    if (designReview && device) {
+      await page.locator('grandha-panel main').evaluate((main) => main.scrollTo(0, 0));
+      await page.screenshot({ path: directory + '/after-programmer-' + device + '.png' });
+    } else if (!designReview && (width === 390 || width === 1440))
       await page.screenshot({
         path: root + 'docs/screenshots/programmer-' + (width === 390 ? 'mobile' : 'desktop') + '.png',
       });
   }
   await page.setViewportSize({ width: 1440, height: 900 });
   await act('desk-clear');
+}
+
+export async function checkDeskLibrary(page, url, act, state, captureDir) {
+  await page.goto(url + '?workspace=programmer');
+  await page.getByRole('heading', { name: 'Fixture register' }).waitFor();
+  const before = await state();
+  await page.evaluate(async (initial) => {
+    const panel = document.querySelector('grandha-panel');
+    let revision = initial.revision;
+    async function save(collection, value) {
+      const result = await panel.api('mutate', { collection, op: 'save', value, revision });
+      revision = result.revision;
+    }
+    for (const lamp of initial.discovered) await save('fixtures', { entity_id: lamp.entity_id });
+    for (let i = 1; i <= 48; i++)
+      await save('presets', { name: 'Tour level ' + i, values: { brightness_pct: i } });
+    await panel.reload(true);
+  }, before);
+  const presets = page.locator('[data-desk-scroll="presets"]');
+  await act('desk-patch');
+  assert.equal(await page.locator('[data-act="desk-fixture"][aria-pressed="true"]').count(), 16);
+  const last = presets.getByRole('button', { name: /Tour level 48/ });
+  await last.click();
+  await page.waitForFunction(() => !document.querySelector('grandha-panel').busy);
+  assert.ok(
+    await presets.evaluate((el) => el.scrollTop > 0),
+    'Preset position lost after applying a value',
+  );
+  const filter = page.locator('[data-desk="presetFilter"]');
+  await filter.fill('unmatched preset');
+  assert.equal(await presets.getByRole('button').count(), 0);
+  await filter.fill('Tour level 48');
+  assert.equal(await presets.getByRole('button').count(), 1);
+  await filter.fill('');
+  if (captureDir) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.locator('grandha-panel main').evaluate((main) => main.scrollTo(0, 0));
+    await page.screenshot({ path: captureDir + '/after-larger-library.png' });
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  const menu = page.getByRole('button', { name: 'Toggle navigation' });
+  await menu.click();
+  assert.equal(await menu.getAttribute('aria-expanded'), 'true');
+  await page.keyboard.press('Escape');
+  assert.equal(await menu.getAttribute('aria-expanded'), 'false');
+  await page.locator('[data-act="desk-jump"][data-id="desk-record"]').click();
+  assert.ok(await page.locator('[data-act="desk-store"]').isVisible());
+  await menu.click();
+  await menu.press('Tab');
+  await page.keyboard.press('Enter');
+  await page.getByRole('heading', { name: 'System overview' }).waitFor();
+  assert.equal(
+    await page.evaluate(
+      () => document.querySelector('grandha-panel').shadowRoot.activeElement?.textContent,
+    ),
+    'System overview',
+  );
+  await page.goto(url + '?workspace=programmer&example=alternating');
+  await page.getByRole('heading', { name: 'Fixture register' }).waitFor();
+  assert.equal(await page.locator('[data-act="desk-fixture"][aria-pressed="true"]').count(), 3);
+  await act('desk-simulate-look');
+  assert.equal(await page.locator('[data-tile]').count(), 6);
+  assert.deepEqual((await state()).diagnostics.commands, before.diagnostics.commands);
+  assert.deepEqual((await state()).playbacks, before.playbacks);
+  console.log(
+    'PASS direct Programmer entry, 16 fixtures, 48 extra presets, scroll retention, search and phone navigation',
+  );
 }

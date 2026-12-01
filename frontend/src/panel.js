@@ -64,6 +64,13 @@ class GrandHAPanel extends HTMLElement {
       const b = event.target.closest('[data-act]');
       if (b && !b.disabled) this.run(b.dataset.act, b.dataset.id);
     });
+    this.shadowRoot.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && this.mobileNav) {
+        this.mobileNav = false;
+        this.render();
+        this.shadowRoot.querySelector('[data-act="menu"]').focus();
+      }
+    });
     this.shadowRoot.addEventListener('input', (ev) => {
       try {
         this.input(ev.target, false);
@@ -84,6 +91,7 @@ class GrandHAPanel extends HTMLElement {
         if (ev.target.dataset.disclosure === 'environment') this.envOpen = ev.target.open;
         if (ev.target.dataset.disclosure === 'inspector') this.inspectorOpen = ev.target.open;
         if (ev.target.dataset.disclosure === 'selection') this.selectionOpen = ev.target.open;
+        if (ev.target.dataset.disclosure === 'effect-meta') this.effectMetaOpen = ev.target.open;
       },
       true,
     );
@@ -204,7 +212,10 @@ class GrandHAPanel extends HTMLElement {
       this.unsub = un;
       await this.reload();
     } catch (err) {
-      if (gen === this.generation) this.fail(err);
+      if (gen === this.generation) {
+        this.offline = true;
+        this.fail(err);
+      }
     }
   }
   async api(command, data = {}) {
@@ -214,7 +225,14 @@ class GrandHAPanel extends HTMLElement {
   async reload(force = false) {
     const serial = (this.fetchSerial = (this.fetchSerial || 0) + 1);
     const gen = this.generation;
-    const data = await this.api('bootstrap');
+    let data;
+    try {
+      data = await this.api('bootstrap');
+    } catch (err) {
+      if (serial !== this.fetchSerial || gen !== this.generation || !this.isConnected) return;
+      this.offline = true;
+      throw err;
+    }
     if (serial !== this.fetchSerial || gen !== this.generation || !this.isConnected) return;
     if (data.api_version !== 1)
       throw Error('This panel needs API version 1. Reload Home Assistant and refresh the browser.');
@@ -232,7 +250,13 @@ class GrandHAPanel extends HTMLElement {
       this.playTimer = null;
     }
     const reviewingHelp = this.view === 'Settings' && this.settingsTab === 'community';
-    if ((!this.draft && !this.settingsDraft && !reviewingHelp) || force || wasOffline || expired)
+    const adjusting = this.shadowRoot.querySelector('input[type="range"]:active');
+    if (
+      (!this.draft && !this.settingsDraft && !reviewingHelp && !adjusting) ||
+      force ||
+      wasOffline ||
+      expired
+    )
       this.render();
     else this.updateStatus();
   }
@@ -247,10 +271,21 @@ class GrandHAPanel extends HTMLElement {
     const foot = this.shadowRoot.querySelector('[data-foot-active]');
     if (foot) foot.textContent = this.data.playbacks.length + ' playbacks';
     const live = this.shadowRoot.querySelector('[data-live-banner]');
-    if (live) live.hidden = !this.data.playbacks.some((p) => p.preview);
+    if (live) {
+      live.hidden = !this.data.playbacks.some((p) => p.preview);
+      live.querySelector('[data-preview-targets]').textContent = this.targetNames(
+        this.data.playbacks.filter((run) => run.preview),
+      );
+    }
+  }
+  targetNames(runs) {
+    const ids = new Set(runs.flatMap((run) => run.fixture_ids));
+    const names = new Map((this.data?.fixtures || []).map((fixture) => [fixture.id, fixture.name]));
+    return [...ids].map((id) => names.get(id) || id).join(', ');
   }
   render() {
     const demo = this.hasAttribute('demo');
+    const programmer = this.view === 'Programmer';
     const icons = ['◫', '▦', '≋', '⊞', '☷', '▷', '◈', '⚙'];
     const d = this.data;
     const key = this.view + ' / ' + (this.kind || '') + ' / ' + (this.draft?.id || '');
@@ -264,6 +299,12 @@ class GrandHAPanel extends HTMLElement {
       : null;
     const caret = focus?.selectionStart;
     const scroll = this.shadowRoot.querySelector('main')?.scrollTop || 0;
+    const deskScroll = new Map(
+      [...this.shadowRoot.querySelectorAll('[data-desk-scroll]')].map((el) => [
+        el.dataset.deskScroll,
+        [el.scrollLeft, el.scrollTop],
+      ]),
+    );
     let page = '';
     if (!d)
       page = `<div class="loading">${this.error ? 'Connection unavailable' : 'Connecting to GrandHA…'}</div>`;
@@ -296,18 +337,28 @@ class GrandHAPanel extends HTMLElement {
       };
       page = `<article class="page">${pages[this.view](this)}</article>`;
     }
-    this.shadowRoot.innerHTML = `<style>${panelStyles}</style><div class="shell">
-    <header class="mast"><button class="mobile-menu" aria-label="Toggle navigation" data-act="menu" aria-expanded="${!!this.mobileNav}">☰</button>
+    const nav = `<nav id="workspaces" aria-label="Workspace" class="${this.mobileNav ? 'show' : ''}"><div class="nav-head">Workspace</div>${!demo ? '<button class="mobile-home" data-act="ha-menu">Home Assistant menu</button>' : ''}${views.map((v, i) => `<button data-act="nav" data-id="${v}" ${this.view === v ? 'aria-current="page"' : ''}>${programmer ? '' : `<span aria-hidden="true">${icons[i]}</span>`}${v}</button>`).join('')}</nav>`;
+    this.shadowRoot.innerHTML = `<style>${panelStyles}</style><div class="shell${programmer ? ' programmer-workspace' : ''}">
+    <header class="mast"><button class="mobile-menu" aria-label="Toggle navigation" aria-controls="workspaces" data-act="menu" aria-expanded="${!!this.mobileNav}">☰</button>
     ${!demo ? '<button data-act="ha-menu" class="ha-menu" aria-label="Open Home Assistant menu">☰</button>' : ''}
     <div class="brand"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i>GrandHA${demo ? '<small class="demo-short">Demo</small>' : ''}</div><span class="environment">${demo ? 'Demo simulation' : 'Lighting studio'}</span>
-    <div class="mast-actions"><span class="health"><i></i>${this.offline ? 'Disconnected' : d ? 'Engine ' + e(d.diagnostics.health || (d.playbacks.length ? 'active' : 'ready')) : 'Connecting'}</span><span class="active" data-active>${d?.playbacks?.length ?? 0} active</span>${btn('■ Stop All', 'stop-all', '', 'stopall', d ? '' : 'disabled')}</div></header>
-    <div class="body"><nav aria-label="Workspace" class="${this.mobileNav ? 'show' : ''}"><div class="nav-head">Workspace</div>${!demo ? '<button class="mobile-home" data-act="ha-menu">Home Assistant menu</button>' : ''}${views.map((v, i) => `<button data-act="nav" data-id="${v}" ${this.view === v ? 'aria-current="page"' : ''}><span aria-hidden="true">${icons[i]}</span>${v}</button>`).join('')}</nav>
-    <main><div class="banner-error" role="alert" ${this.error ? '' : 'hidden'}>${e(this.error || '')}${this.conflict ? btn('Reload saved version', 'reload-draft') : btn('Retry connection', 'reconnect')}${btn('Dismiss', 'dismiss')}</div>
-    <div class="banner-live" data-live-banner ${d?.playbacks?.some((p) => p.preview) ? '' : 'hidden'}>${demo ? 'Simulated live preview active' : 'Live preview controls real fixtures'} ${btn('Open playbacks', 'nav', 'Playbacks')} ${btn('Stop previews', 'stop-previews', '', 'halt')}</div>
+    ${programmer ? nav : ''}<div class="mast-actions"><span class="health" data-connected="${!!d && !this.offline}"><i></i>${this.offline ? 'Disconnected' : d ? 'Engine ' + e(d.diagnostics.health || (d.playbacks.length ? 'active' : 'ready')) : 'Connecting'}</span><span class="active" data-active>${d?.playbacks?.length ?? 0} active</span>${btn('■ Stop All', 'stop-all', '', 'stopall', d ? '' : 'disabled')}</div></header>
+    <div class="body">${programmer ? '' : nav}
+    <main><div class="banner-error" role="alert" ${this.error ? '' : 'hidden'}>${e(this.error || '')}${this.conflict ? btn('Reload saved version', 'reload-draft') : this.offline || !d ? btn('Retry connection', 'reconnect') : ''}${btn('Dismiss', 'dismiss')}</div>
+    <div class="banner-live" data-live-banner ${d?.playbacks?.some((p) => p.preview) ? '' : 'hidden'}><strong>${demo ? 'Simulated live preview active' : 'Live preview controls real fixtures'}</strong><span data-preview-targets>${e(this.targetNames(d?.playbacks.filter((run) => run.preview) || []))}</span>${btn('Open playbacks', 'nav', 'Playbacks')} ${btn('Stop previews', 'stop-previews', '', 'halt')}</div>
     <div role="status" class="notice" ${this.notice ? '' : 'hidden'}>${e(this.notice || '')}</div>${page}</main></div>
     <footer><span class="footer-brand">GRANDHA</span><span>${e(this.view)}</span><span>${this.draft?.fixture_ids?.length ?? (this.draft?.group_id && d ? targetRows(this.draft, d).length : this.desk.selected.length)} selected</span><span data-foot-active>${d?.playbacks?.length ?? 0} playbacks</span></footer></div>`;
+    const heading = this.shadowRoot.querySelector('main h2');
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.setAttribute('data-page-heading', '');
+    }
     if (sameView) {
       this.shadowRoot.querySelector('main').scrollTop = scroll;
+      for (const el of this.shadowRoot.querySelectorAll('[data-desk-scroll]')) {
+        const position = deskScroll.get(el.dataset.deskScroll);
+        if (position) el.scrollTo(...position);
+      }
       const replacement = selector ? this.shadowRoot.querySelector(selector) : null;
       if (replacement && !replacement.disabled) {
         replacement.focus({ preventScroll: true });
@@ -332,6 +383,7 @@ class GrandHAPanel extends HTMLElement {
     if (label) label.textContent = 'Unsaved changes';
     const sim = this.shadowRoot.querySelector('[data-sim-state]');
     if (sim) sim.textContent = 'Changed · simulate again';
+    this.shadowRoot.querySelector('.compiled-timing')?.remove();
   }
   setPath(path, value) {
     const parts = path.split('.'),
@@ -584,11 +636,16 @@ class GrandHAPanel extends HTMLElement {
       return;
     }
     const status = this.shadowRoot.querySelector('[data-sim-state]');
+    const track = this.shadowRoot.querySelector('.compiled-timing ol');
+    const cycle = this.plan.cycle_duration;
+    const position = cycle > 0 ? elapsed % cycle : 0;
+    const frame = cue ?? this.plan.frames.findLast((f) => f.at <= position);
+    if (track && cycle > 0) track.style.setProperty('--position', (100 * position) / cycle + '%');
     if (status)
       status.textContent =
         (this.simCompleted ? 'Complete' : this.simPlaying ? 'Running' : 'Paused') +
         ' · Step ' +
-        ((sample?.step ?? 0) + 1) +
+        (frame?.step ?? 1) +
         ' · ' +
         Math.floor(cue ? this.manualTotal + clock : elapsed) +
         ' s';
@@ -656,6 +713,7 @@ class GrandHAPanel extends HTMLElement {
       this.settingsDraft = null;
       this.resetFilters();
       this.render();
+      this.shadowRoot.querySelector('[data-page-heading]')?.focus({ preventScroll: true });
       await this.reload();
       return;
     }
