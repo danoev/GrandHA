@@ -1,0 +1,38 @@
+start_effect:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          filter:
+            - integration: lighting_studio
+              domain: switch
+stop_effect:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          filter:
+            - integration: lighting_studio
+              domain: switch
+restart_effect:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          filter:
+            - integration: lighting_studio
+              domain: switch
+next_cue:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          filter:
+            - integration: lighting_studio
+              domain: switch
+stop_all: {}
+restore_normal: {}

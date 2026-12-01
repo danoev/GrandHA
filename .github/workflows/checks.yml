@@ -1,0 +1,89 @@
+name: Verify GrandHA
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        core: ["2026.11.0", "2026.11.3"]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        if: matrix.core == '2026.11.0'
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: python -m pip install -r requirements-dev.txt "homeassistant==${{ matrix.core }}"
+      - run: python scripts/install_test_extras.py > "$RUNNER_TEMP/ha-extras.txt"
+      - run: python -m pip install -r "$RUNNER_TEMP/ha-extras.txt"
+      - run: ruff check custom_components scripts tests demo
+      - run: mypy --follow-imports=silent custom_components/lighting_studio
+      - name: Install locked frontend tools
+        if: matrix.core == '2026.11.0'
+        working-directory: frontend
+        run: npm ci --ignore-scripts
+      - name: Check formatting, frontend tests and bundled asset
+        if: matrix.core == '2026.11.0'
+        working-directory: frontend
+        run: |
+          npm run lint
+          npm test
+          npm run check
+          npm run build
+          git diff --exit-code -- ../custom_components/lighting_studio/frontend/
+      - name: Locate the runner's Chrome installation
+        if: matrix.core == '2026.11.0'
+        run: |
+          chrome_path="$(command -v google-chrome || command -v google-chrome-stable)"
+          "$chrome_path" --version
+          printf 'CHROME_BIN=%s\n' "$chrome_path" >> "$GITHUB_ENV"
+      - name: Exercise the full panel against simulated fixtures in Chrome
+        if: matrix.core == '2026.11.0'
+        working-directory: frontend
+        env:
+          PYTHON: python
+        run: npm run test:browser
+      - name: Open the installed panel in a clean Home Assistant frontend
+        if: matrix.core == '2026.11.0'
+        env:
+          PYTHONPATH: .
+        run: python tests/browser_homeassistant.py
+      - run: python -m coverage run -m pytest -q
+      - run: python -m coverage report
+  hassfest:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: home-assistant/actions/hassfest@9e9565e68f5a70d874202871f4c4064d23814235
+  marketplace:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: hacs/action@1ebf01c408f29afcb6406bd431bc98fd8cbb15aa
+        with:
+          category: integration
+          comment: "false"
+  artifacts:
+    name: Verified distribution
+    runs-on: ubuntu-24.04
+    needs: [core, hassfest, marketplace]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Build installation, corresponding source and SHA-256 manifest
+        run: python3 scripts/package_release.py --release
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: GrandHA-distribution
+          path: |
+            dist/*.zip
+            dist/*-SHA256SUMS
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

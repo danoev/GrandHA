@@ -1,0 +1,14 @@
+{
+  "domain": "lighting_studio",
+  "name": "GrandHA",
+  "categories": ["lighting.lighting_systems"],
+  "codeowners": ["@danoev"],
+  "config_flow": true,
+  "dependencies": ["frontend", "http", "light", "panel_custom", "websocket_api"],
+  "documentation": "https://github.com/danoev/GrandHA/blob/main/docs/USER_GUIDE.md",
+  "integration_type": "service",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/danoev/GrandHA/issues",
+  "single_config_entry": true,
+  "version": "0.1.0-beta.2"
+}

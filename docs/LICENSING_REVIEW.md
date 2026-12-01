@@ -1,0 +1,25 @@
+# Licensing decision for the first local candidate
+
+**Decision, 1 December 2026.** Adopt GPL-3.0-only for GrandHA's original software following the founder's conditional approval and the compatibility review below. The founder initiated and directs this personal project, developed with ChatGPT and Codex, and intends to hold the original project rights subject to applicable law and third-party rights. The founder is product owner and lead maintainer. Contributors retain the rights they hold in their own work. The project makes no determination about the copyrightability of individual AI-assisted outputs.
+
+## History and scope of review
+
+The initial local LICENSE contained a proposed MIT text explicitly awaiting approval. At review the local checkout had no prior commit, tag or remote. The founder confirmed, to the best of their knowledge, no earlier external distribution, public repository, external contributors or prior external licence grants. This record concerns this version. Existing third-party licences continue to govern their respective works.
+
+We inspected direct imports, manifest, build inputs, frontend lockfile, installed Python package metadata and licence files, static assets and packaging allowlist. We reviewed seven comparison-project checkouts separately. Whole-file hashes of nonempty runtime and frontend Python, browser code and PNGs produced no identical files in the corresponding source and asset categories in those checkouts. This supplementary check does not establish authorship of fragments. The development history and source inspection indicate independent implementation. No commercial console artwork, vendor fonts, sample show files, third-party presets or research-repository code entered the distributable bundle. The host-font stack names locally available fonts without shipping font files. [Inventory, revisions and notices](THIRD_PARTY.md)
+
+The install package supplies original Python, a JavaScript/CSS bundle, JSON/YAML metadata, original icons, and the project notice and licence. It imports the independently installed Home Assistant host (Apache-2.0) and probatio (MIT), both compatible with GPLv3 for this purpose. It vendors neither. The static panel builder includes local source and data only. Development/test packages and upstream apps have separate installations, outside the release ZIP. No incompatible incorporated code or missing upstream redistribution notice was identified in this candidate. [Apache Software Foundation compatibility statement](https://www.apache.org/licenses/GPL-compatibility.html) · [GNU licence list](https://www.gnu.org/licenses/license-list.html)
+
+## Terms adopted
+
+The root LICENSE is the verbatim GNU GPL version 3 text, dated 29 June 2007. SHA-256 of the official plain-text file is `3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986`. The project notice selects version 3 only. The GPL permits private use and changes, forks and commercial redistribution. When conveying a covered derivative, preserve the applicable notices and GPL rights and meet the corresponding source requirements. A recipient of an invitation-only GPL beta has these same licence freedoms. [Official GPLv3](https://www.gnu.org/licenses/gpl-3.0.en.html) · [GNU FAQ](https://www.gnu.org/licenses/gpl-faq.html) · [Project notice](../custom_components/lighting_studio/NOTICE)
+
+For a separately authorised distribution, supply the matching versioned source archive, including the editable frontend, build scripts, installation instructions, licence and notices alongside the installation ZIP. Review the actual combination shipped if anything is bundled differently. Preserve licence and attribution files in both archives. Track future contributions by contributor certification and record any imported content. [Contribution policy](../CONTRIBUTING.md)
+
+## Public beta distribution addendum
+
+On 1 December 2026 the founder authorised a public GitHub repository under the verified personal account `danoev`, a numbered GitHub pre-release, and installation through a Marketplace custom repository. The original GPL-3.0-only decision applies to the distribution. The beta.2 changes introduce official links, version metadata, release verification and documentation. The component directory includes its GPL text and notice so a Marketplace installation preserves them. The editable source and build instructions accompany the installation artifact. The public source and supplied ZIPs are reviewed for development paths, household information and credentials before publication. No new third-party runtime code or artwork is introduced. [Official project](https://github.com/danoev/GrandHA) · [Private security reports](https://github.com/danoev/GrandHA/security/advisories/new)
+
+## Open matters
+
+The name remains provisional and has no recorded trademark clearance. Exclusive rights in individual AI-assisted elements cannot be certified by a dependency audit. The founder has reserved future official releases, wider announcements and any main Marketplace catalogue submission for separate decisions. [Branding policy](BRANDING.md) · [Governance](../GOVERNANCE.md)

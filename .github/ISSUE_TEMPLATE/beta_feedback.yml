@@ -1,0 +1,105 @@
+name: Beta tester feedback
+description: Tell us about a programming session and the parts that worked or got in your way.
+title: '[Beta] '
+labels:
+- needs-triage
+- beta-feedback
+body:
+- type: markdown
+  attributes:
+    value: Experience with professional lighting is optional. A short account of one workflow is welcome.
+      GitHub issues and attachments may be public. Share only material you can publish. Remove tokens,
+      addresses, names, household details, device IDs and full registries or backups. For a suspected
+      vulnerability, follow the repository's SECURITY.md privately.
+- type: input
+  id: grandha
+  attributes:
+    label: GrandHA version
+  validations:
+    required: true
+- type: textarea
+  id: experience
+  attributes:
+    label: Lighting experience and familiar platforms
+    description: Optional. Include any desk, software or home lighting controls that shaped your expectations.
+- type: input
+  id: fixtures
+  attributes:
+    label: Test fixtures
+    description: Give the approximate count, types and integration, or say which demo fixtures you used.
+  validations:
+    required: true
+- type: textarea
+  id: workflows
+  attributes:
+    label: What did you programme?
+    description: Describe your sequence of operations and whether it felt familiar or unnecessarily complicated.
+  validations:
+    required: true
+- type: dropdown
+  id: patch
+  attributes:
+    label: Ease of fixture patching
+    options:
+    - Easy
+    - Some effort
+    - Difficult
+    - Could not complete
+    - Did not try
+- type: dropdown
+  id: selection
+  attributes:
+    label: Ease of fixture selection
+    options:
+    - Easy
+    - Some effort
+    - Difficult
+    - Could not complete
+    - Did not try
+- type: dropdown
+  id: programming
+  attributes:
+    label: Ease of programming
+    options:
+    - Easy
+    - Some effort
+    - Difficult
+    - Could not complete
+    - Did not try
+- type: dropdown
+  id: store-recall
+  attributes:
+    label: Ease of storing and recalling work
+    options:
+    - Easy
+    - Some effort
+    - Difficult
+    - Could not complete
+    - Did not try
+- type: textarea
+  id: reliability
+  attributes:
+    label: Playback reliability and unexpected physical behaviour
+    description: How did start, Go, stop and restoration behave? Specify whether these observations came
+      from the simulator or from lamps.
+- type: textarea
+  id: clarity
+  attributes:
+    label: Interface clarity
+    description: Could you distinguish selected fixtures, blind values, simulated output and live output?
+      Name a control that made sense or caused confusion.
+- type: textarea
+  id: useful
+  attributes:
+    label: Most useful functionality
+    description: What would you keep?
+- type: textarea
+  id: friction
+  attributes:
+    label: Most frustrating functionality
+    description: Where did you lose time or abandon a task?
+- type: textarea
+  id: missing
+  attributes:
+    label: Missing functionality and overall suggestions
+    description: What task would you most like to finish in the next beta?

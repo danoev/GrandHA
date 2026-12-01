@@ -1,0 +1,47 @@
+# Lighting integrations and animation systems
+
+Reviewed 1 December 2026. The links below pin the revisions examined. We inspected the projects' documentation, licences and relevant source paths. We did not install or benchmark the third-party integrations. The observations about their features and limits below refer to those sources. Home Assistant Core itself was also used for GrandHA's installed-runtime tests.
+
+## HA LightFX
+
+The maintainer describes spatial effects for ordinary lights. A fixture gets x/y, optional z and a zone. One layout can run different effects by zone. Profiles store a reusable effect setup, layout groups coordinate multiple rooms, and sequences order playback. Its visual editor and actions expose directions, speed, brightness, transitions, layout editing, preview and optional restoration. The engine builds target values for mapped lights, submits async HA calls, waits for an interval and computes the next frame. A one-frame physical preview has different consequences from a visual simulation. Its README describes device variability. We found no measurements from our review that would establish a safe household network size. The README identifies MIT, but the revision examined contains no standalone licence file. No code was reused. [Repository and README, da81d21](https://github.com/rusty4444/ha-lightfx/tree/da81d21f582b8a305eedbb5d1affaabd714ce87a) · [Engine](https://github.com/rusty4444/ha-lightfx/blob/da81d21f582b8a305eedbb5d1affaabd714ce87a/custom_components/ha_lightfx/lightfx_engine.py)
+
+**GrandHA decision.** Persist fixture positions separately from fixture identity. Use the grid to build an ordered selection and expose distinct spatial colour and temporal phase choices. For hardware, budget fixture targets globally, bound the queue and replace obsolete targets. Native fades reduce update traffic. A continuous x/y/z field and arbitrary zone effects are later work.
+
+## Scene Studio and its upstream Scene Presets
+
+Scene Studio starts with a room, palette or image, provides a responsive sidebar and a room card, and exposes saved scenes for HA automations. The panel registration and scene entity implementation connect its room interface to backend scene execution. Dynamic scenes offer per-light timing, multiple lamp behaviours, supported native effects and an optional software fade that issues intermediate changes. It adapts colour and white output to a lamp's capabilities. Its documentation explicitly notes different response delays and a distinct startup transition. Its NOTICE credits Hypfer's original Scene Presets and explains the history of artwork. The repository uses Apache 2.0. [Repository, efe50ad](https://github.com/andrejem/scene-studio/tree/efe50ad1a01af043dcab23a94813b99d3b45f0dd) · [Soft fade implementation](https://github.com/andrejem/scene-studio/blob/efe50ad1a01af043dcab23a94813b99d3b45f0dd/custom_components/scene_studio/soft_fade.py) · [NOTICE](https://github.com/andrejem/scene-studio/blob/efe50ad1a01af043dcab23a94813b99d3b45f0dd/NOTICE)
+
+Hypfer's Scene Presets provides preset selection, dynamic reassignment and light actions through an HA integration and panel. The README explains that some selection preferences live in the browser. It provides a useful example of a palette that can be applied to a changing set of targets. Its repository uses Apache 2.0. [Repository and Readme, 969548f](https://github.com/Hypfer/hass-scene_presets/tree/969548fe412f25b8dd5e8ee8b04f4452e7a5257a) · [Licence](https://github.com/Hypfer/hass-scene_presets/blob/969548fe412f25b8dd5e8ee8b04f4452e7a5257a/LICENSE)
+
+**GrandHA decision.** Keep the approachable sidebar and one-click reusable values. Distinguish a lamp's live state from the operator's draft. Persist recorded looks, linked references and executor assignments on the backend. Show a running switch for a continuous effect. A software fade requested across many ordinary lamps needs a network budget and measured device performance.
+
+## Aqara Advanced Lighting
+
+The project documents specific T1M, T1 strip and T2 devices. Its sidebar includes visual editors for multi-step RGB and colour-temperature sequences, segment patterns, per-device options, presets, activation overrides, previews and per-attribute changes. Its capability-profile layer describes supported controls. Separate ZHA and MQTT backends route device instructions, while managers handle other sequence types. Actions and its panel expose those operations to automations and users. Schedule and solar CCT modes have different preview support from a simple timed sequence. Segment abilities are device-specific. The root licence is MIT. [Repository, 8909082](https://github.com/absent42/Aqara-Advanced-Lighting/tree/89090822aeb88b68e4ce1614ef326cff0c26f045) · [Integration source](https://github.com/absent42/Aqara-Advanced-Lighting/tree/89090822aeb88b68e4ce1614ef326cff0c26f045/custom_components) · [Panel documentation](https://github.com/absent42/Aqara-Advanced-Lighting/blob/89090822aeb88b68e4ce1614ef326cff0c26f045/docs/frontend-panel.md)
+
+**GrandHA decision.** Discover the standard light capabilities first. Preserve RGBWW and Kelvin when explicitly programmed, and warn about unsupported operations. Native transport adapters could later contribute a plan to the same dispatcher and ownership engine. This beta uses the owning HA light integration.
+
+## Native Home Assistant scenes
+
+The Core scene abstraction activates a saved configuration. The homeassistant implementation can also create a temporary scene using current entity states or apply a supplied scene directly. Activation history is useful to an automation. A temporary scene created at runtime is discarded by a scene reload. A scene activation alone has no ongoing cue position or Go control. Core uses Apache 2.0. [Core 2026.11.0 scene platform](https://github.com/home-assistant/core/blob/2026.11.0/homeassistant/components/homeassistant/scene.py) · [Domain implementation](https://github.com/home-assistant/core/tree/2026.11.0/homeassistant/components/scene) · [HA scene documentation](https://www.home-assistant.io/integrations/scene/)
+
+**GrandHA decision.** Use reported starting states for selective, best-effort restoration. Maintain a separate running instance for a chase or cue sequence and give the automation editor a normal HA switch. Let HA schedule that switch.
+
+## Adaptive Lighting
+
+Adaptive Lighting schedules brightness and colour changes over time. Its switches, manual-control action and takeover/reset settings help coordinate other controllers. The project's documentation describes the trade-offs of detecting external changes, including possible incorrect attribution. Its code separates configuration from the update and service-handling paths. The root licence is Apache 2.0. [Repository, b2ca188](https://github.com/basnijholt/adaptive-lighting/tree/b2ca188df30cb51c5215bec7ef0686000e537efe) · [Switch implementation](https://github.com/basnijholt/adaptive-lighting/blob/b2ca188df30cb51c5215bec7ef0686000e537efe/custom_components/adaptive_lighting/switch.py)
+
+**GrandHA decision.** Treat clearly attributable manual control as a takeover and protect the affected fixture. Where two automations deliberately control the same room, the household can coordinate their switches. An unlabelled state report is insufficient to infer human intent.
+
+## WLED and LedFx
+
+WLED runs the animation renderer on device firmware. Its segment and effect state can be controlled through its JSON interface. This puts pixel timing close to the LEDs and avoids one HA service call per pixel change. Capabilities depend on the controller, firmware and configured segments. Its root licence is EUPL 1.2 or later, with separately credited components. [Repository, 59e46f9](https://github.com/wled/WLED/tree/59e46f915304637a1a63438cb9c91c4dcd1666bd) · [Renderer and device sources](https://github.com/wled/WLED/tree/59e46f915304637a1a63438cb9c91c4dcd1666bd/wled00) · [HA integration](https://www.home-assistant.io/integrations/wled/)
+
+LedFx is a separate host application that maps virtual displays, effects and audio analysis to supported network LED devices. Its renderer, virtuals and device transports suit rhythmic pixel animation. That approach requires a running host and a compatible output device. The repository includes the GPL v3 licence. [Repository and README, 28ad9d5](https://github.com/LedFx/LedFx/tree/28ad9d514501fc5b52178565e2c84f748543ff08) · [Implementation](https://github.com/LedFx/LedFx/tree/28ad9d514501fc5b52178565e2c84f748543ff08/ledfx)
+
+**GrandHA decision.** Restrict the generic engine to sustainable household cue timing. A future native WLED mode would reserve parent/segment ownership, send a device-level activation and integrate stop and restore. Audio analysis and pixel streaming are outside the generic engine.
+
+## Product implications
+
+Existing projects already implement attractive palettes, visual editors, spatial mapping, device effects and room controls. The opportunity for GrandHA is the complete operator workflow across mixed household lights. An operator can retain a sparse value for each fixture, change the selection independently, record and recall a cue, link reusable objects, place that cue sequence on a seasonal playback page and operate the same backend instance through HA. The [acceptance scenarios](../ACCEPTANCE.md) exercise these relationships. The [third-party inventory](../THIRD_PARTY.md) records provenance.

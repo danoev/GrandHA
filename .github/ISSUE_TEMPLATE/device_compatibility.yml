@@ -1,0 +1,86 @@
+name: Device compatibility
+description: Record observed behaviour for a specific light model and connection.
+title: '[Device] '
+labels:
+- needs-triage
+- compatibility
+body:
+- type: markdown
+  attributes:
+    value: Report observations from a real device. Maintainers label community reports and independent
+      checks separately in the compatibility guide. GitHub issues and attachments may be public. Share
+      only material you can publish. Remove tokens, addresses, names, household details, device IDs and
+      full registries or backups. For a suspected vulnerability, follow the repository's SECURITY.md privately.
+- type: input
+  id: manufacturer
+  attributes:
+    label: Manufacturer
+  validations:
+    required: true
+- type: input
+  id: model
+  attributes:
+    label: Model and firmware
+    description: Use the model or product code. Include firmware if known and omit serial numbers.
+  validations:
+    required: true
+- type: input
+  id: versions
+  attributes:
+    label: GrandHA and Home Assistant Core versions
+  validations:
+    required: true
+- type: input
+  id: integration
+  attributes:
+    label: Home Assistant lighting integration
+  validations:
+    required: true
+- type: input
+  id: protocol
+  attributes:
+    label: Communication protocol
+    description: For example, Zigbee, Wi-Fi, Matter over Thread, or unknown.
+  validations:
+    required: true
+- type: input
+  id: modes
+  attributes:
+    label: Advertised colour modes
+    description: Copy only the mode names from the Patch inspector.
+  validations:
+    required: true
+- type: textarea
+  id: brightness
+  attributes:
+    label: Brightness behaviour
+    description: Give the requested intensity, previous power state and observed result. Use “untested”
+      where appropriate.
+  validations:
+    required: true
+- type: textarea
+  id: transitions
+  attributes:
+    label: Native transition behaviour
+    description: Was FADE advertised? Give the requested fade time and what the physical lamp did.
+  validations:
+    required: true
+- type: textarea
+  id: native-effects
+  attributes:
+    label: Native effects
+    description: List any advertised native effects you tested, how you triggered them and what happened.
+      Use “none” or “untested” as appropriate.
+  validations:
+    required: true
+- type: textarea
+  id: timing
+  attributes:
+    label: Timing limitations
+    description: Give fixture count, step or fade and hold times, and observed delays or missed commands.
+- type: textarea
+  id: overrides
+  attributes:
+    label: GrandHA capability overrides
+    description: Record disabled transitions, brightness caps or minimum command intervals and their observed
+      effect.

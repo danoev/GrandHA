@@ -1,0 +1,95 @@
+name: Feature request
+description: Describe a lighting workflow you would like to programme.
+title: '[Feature] '
+labels:
+- needs-triage
+- feature-request
+body:
+- type: markdown
+  attributes:
+    value: Give the request a short title above. Maintainers review requests for fit and feasibility before
+      scheduling work. GitHub issues and attachments may be public. Share only material you can publish.
+      Remove tokens, addresses, names, household details, device IDs and full registries or backups. For
+      a suspected vulnerability, follow the repository's SECURITY.md privately.
+- type: dropdown
+  id: category
+  attributes:
+    label: Which part of GrandHA?
+    options:
+    - Fixture patch
+    - Fixture selection
+    - Programmer
+    - Groups
+    - Presets
+    - Effects
+    - Distribution and phase
+    - Spatial layouts
+    - Cues and sequences
+    - Playbacks and executors
+    - Playback masters
+    - Home Assistant automations
+    - Device compatibility
+    - Performance
+    - User interface
+    - Other
+  validations:
+    required: true
+- type: textarea
+  id: problem
+  attributes:
+    label: What are you trying to achieve?
+    description: Describe the limitation and any workaround you use today.
+  validations:
+    required: true
+- type: textarea
+  id: proposal
+  attributes:
+    label: How should it work?
+    description: Describe the steps an operator would take and the expected output.
+  validations:
+    required: true
+- type: textarea
+  id: use-case
+  attributes:
+    label: Where would you use it?
+    description: For example, describe a seasonal installation, dinner party, garden event or household
+      notification.
+  validations:
+    required: true
+- type: textarea
+  id: reference
+  attributes:
+    label: Professional lighting reference
+    description: If a feature in grandMA3, grandMA2, Avolites Titan, ChamSys MagicQ, ETC Eos or another
+      system is relevant, describe its programming principle in your own words.
+- type: dropdown
+  id: importance
+  attributes:
+    label: Impact
+    options:
+    - Enables a workflow I cannot achieve
+    - Significantly improves programming
+    - Convenience improvement
+    - Possible future enhancement
+  validations:
+    required: true
+- type: dropdown
+  id: beta
+  attributes:
+    label: Would you like to test a beta?
+    options:
+    - Happy to test
+    - Possibly, depending on the fixtures needed
+    - Prefer to provide feedback only
+- type: textarea
+  id: additional
+  attributes:
+    label: Additional information
+    description: You may attach a diagram, an example or a cropped screenshot you have the right to share.
+- type: checkboxes
+  id: search
+  attributes:
+    label: Existing requests
+    options:
+    - label: I searched existing requests for this workflow.
+      required: true

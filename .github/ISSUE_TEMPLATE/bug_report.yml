@@ -1,0 +1,95 @@
+name: Bug report
+description: Report an installation, programming or playback problem.
+title: '[Bug] '
+labels:
+- needs-triage
+- bug
+body:
+- type: markdown
+  attributes:
+    value: GitHub issues and attachments may be public. Share only material you can publish. Remove tokens,
+      addresses, names, household details, device IDs and full registries or backups. For a suspected
+      vulnerability, follow the repository's SECURITY.md privately.
+- type: input
+  id: grandha
+  attributes:
+    label: GrandHA version
+  validations:
+    required: true
+- type: input
+  id: home-assistant
+  attributes:
+    label: Home Assistant Core version
+    description: Use “standalone demo” if applicable.
+  validations:
+    required: true
+- type: dropdown
+  id: installation
+  attributes:
+    label: Installation method
+    options:
+    - Manual package
+    - Source checkout
+    - Standalone demo
+    - Marketplace or HACS
+    - Other
+  validations:
+    required: true
+- type: input
+  id: integration
+  attributes:
+    label: Lighting integration
+    description: For example, ZHA, Hue, Matter, WLED or template lights. Use “none” for an installation
+      problem.
+  validations:
+    required: true
+- type: textarea
+  id: problem
+  attributes:
+    label: Problem and expected behaviour
+    description: What were you doing, and what did you expect?
+  validations:
+    required: true
+- type: textarea
+  id: observed
+  attributes:
+    label: Actual behaviour
+    description: Describe the panel, playback state and any visible fixture response separately.
+  validations:
+    required: true
+- type: textarea
+  id: steps
+  attributes:
+    label: Steps to reproduce
+    description: List the shortest repeatable steps. For playback include fixture count, colour modes,
+      timing and stop behaviour.
+  validations:
+    required: true
+- type: dropdown
+  id: repeat
+  attributes:
+    label: How often does this happen?
+    options:
+    - Every attempt
+    - Sometimes
+    - Once
+    - Unable to retest
+  validations:
+    required: true
+- type: dropdown
+  id: physical
+  attributes:
+    label: Were physical lights affected?
+    options:
+    - Physical lights changed unexpectedly
+    - Physical lights failed to change as expected
+    - Panel or simulation only
+    - Unsure
+  validations:
+    required: true
+- type: textarea
+  id: evidence
+  attributes:
+    label: Sanitised evidence
+    description: Paste the relevant log lines or attach a cropped screenshot. Replace identifying labels
+      with Lamp A or Lamp B.

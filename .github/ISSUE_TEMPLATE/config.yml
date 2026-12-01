@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security concern privately
+    url: https://github.com/danoev/GrandHA/security/advisories/new
+    about: Send the maintainer a confidential vulnerability report. See SECURITY.md for what to include.

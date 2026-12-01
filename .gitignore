@@ -1,0 +1,21 @@
+.venv*/
+.tools/
+__pycache__/
+*.py[cod]
+.coverage*
+htmlcov/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.DS_Store
+node_modules/
+dist/
+
+# Local Home Assistant installations and credentials
+.env
+.env.*
+!.env.example
+.storage/
+secrets.yaml
+home-assistant.log*
+home-assistant_v2.db*

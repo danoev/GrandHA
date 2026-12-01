@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up GrandHA",
+        "description": "Create a local lighting workspace. Open GrandHA in the sidebar to choose which lights to patch."
+      }
+    },
+    "abort": {
+      "already_configured": "A GrandHA workspace is already configured.",
+      "single_instance_allowed": "A GrandHA workspace is already configured."
+    }
+  },
+  "services": {
+    "start_effect": {
+      "name": "Start effect",
+      "description": "Start a saved effect using its current programming.",
+      "fields": {
+        "entity_id": {
+          "name": "Effect switch",
+          "description": "Choose the GrandHA switch for the saved effect."
+        }
+      }
+    },
+    "stop_effect": {
+      "name": "Stop effect",
+      "description": "Stop a saved effect and apply its configured stop behaviour.",
+      "fields": {
+        "entity_id": {
+          "name": "Effect switch",
+          "description": "Choose the GrandHA switch for the saved effect."
+        }
+      }
+    },
+    "restart_effect": {
+      "name": "Restart effect",
+      "description": "Restart a saved effect from the beginning using the latest saved programming.",
+      "fields": {
+        "entity_id": {
+          "name": "Effect switch",
+          "description": "Choose the GrandHA switch for the saved effect."
+        }
+      }
+    },
+    "stop_all": {
+      "name": "Stop all playbacks",
+      "description": "Stop all GrandHA playbacks and live previews and apply their stop behaviour."
+    },
+    "next_cue": {
+      "name": "Go to next cue",
+      "description": "Start the first cue of a manual sequence or advance its running playback.",
+      "fields": {
+        "entity_id": {
+          "name": "Effect switch",
+          "description": "Choose the GrandHA switch for the saved effect."
+        }
+      }
+    },
+    "restore_normal": {
+      "name": "Restore normal lighting",
+      "description": "Stop active playbacks and previews and restore previously reported states on their owned fixtures where possible."
+    }
+  }
+}
