@@ -1,5 +1,10 @@
 name: Verify GrandHA
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -14,6 +19,11 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.14"
+      - name: Create the virtual environment required by Home Assistant Core
+        run: |
+          python -m venv "$RUNNER_TEMP/grandha-venv"
+          echo "$RUNNER_TEMP/grandha-venv/bin" >> "$GITHUB_PATH"
+          echo "VIRTUAL_ENV=$RUNNER_TEMP/grandha-venv" >> "$GITHUB_ENV"
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         if: matrix.core == '2026.11.0'
         with:
