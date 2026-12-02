@@ -205,6 +205,8 @@ export function editView(ui) {
   const d = ui.draft,
     k = ui.kind,
     isEffect = k === 'effects';
+  const canUseInProgrammer =
+    ui.programmerEffectEditor && isEffect && !['static', 'sequence'].includes(d.type);
   const noun = { effects: 'effect', fixtures: 'fixture', groups: 'group', presets: 'preset' }[k];
   let contents = '';
   if (isEffect) {
@@ -232,5 +234,5 @@ export function editView(ui) {
     <section><h3>Fixture limits</h3><div class="field-grid">${field('Maximum brightness (%)', numeric('overrides.max_brightness_pct', d.overrides?.max_brightness_pct, 1, 100, 1, '100'))}${field('Minimum command interval (s)', numeric('overrides.min_interval', d.overrides?.min_interval, 0, 60, 'any', 'Use engine limit'))}</div>${tick('overrides.disable_transition', 'Disable native transitions', d.overrides?.disable_transition)}</section>`;
   }
   return `<div class="workspace ${isEffect ? 'with-inspector' : ''}"><article class="editor"><div class="section-head"><h2>${e(d.id ? 'Edit ' + noun : 'New ' + noun)}</h2><span class="muted" data-dirty>${ui.dirty ? 'Unsaved changes' : 'Saved definition'}</span></div>${ui.view === 'Programmer' && isEffect ? '<p class="edit-output-mode">Blind editor · changes stay in the draft</p>' : ''}${contents}
-  <div class="editor-actions actions">${btn('Save ' + noun, 'save', '', 'accent')}${btn('Cancel', 'cancel')}${isEffect ? btn('Live preview', 'live', '', 'live') : ''}${ui.liveId ? btn('Stop live preview', 'stop-live', '', 'halt') : ''}${d.id ? btn('Delete', 'delete', '', 'danger-link') : ''}</div></article>${isEffect ? inspector(ui) : ''}</div>`;
+  <div class="editor-actions actions">${canUseInProgrammer ? btn('Use in Programmer', 'use-in-programmer', '', 'accent') : ''}${btn('Save ' + noun, 'save', '', canUseInProgrammer ? '' : 'accent')}${btn('Cancel', 'cancel')}${isEffect ? btn('Live preview', 'live', '', 'live') : ''}${ui.liveId ? btn('Stop live preview', 'stop-live', '', 'halt') : ''}${d.id ? btn('Delete', 'delete', '', 'danger-link') : ''}</div></article>${isEffect ? inspector(ui) : ''}</div>`;
 }

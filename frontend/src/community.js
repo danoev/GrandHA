@@ -82,7 +82,7 @@ const resources = {
   documentation: {
     name: 'Documentation',
     path: 'docs/USER_GUIDE.md',
-    text: 'Open Patch to discover lights and patch individual fixtures. In Programmer, select fixtures or a group, apply attributes and Store a look. Use Build step effect for a chase. Assign stored programming to an occasion page in Playbacks. Use the effect switch in Home Assistant automations. Stop All ends GrandHA output. Restore normal lighting requests restoration for the fixtures that GrandHA still controls.',
+    text: 'Open Patch to discover lights and patch individual fixtures. In Programmer, select fixtures or a group, apply attributes and Store a look. Use Effect Timeline to programme and simulate a chase, then store it as a step effect. Assign stored programming to an occasion page in Playbacks. Use the effect switch in Home Assistant automations. Stop All ends GrandHA output. Restore normal lighting requests restoration for the fixtures that GrandHA still controls.',
   },
   release: {
     name: 'Release Notes',

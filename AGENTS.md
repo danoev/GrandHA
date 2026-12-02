@@ -1,6 +1,6 @@
 # GrandHA development
 
-Read [PRODUCT.md](PRODUCT.md) before changing the lighting workflow. For a frontend change, read [DESIGN.md](DESIGN.md), the [Programmer surface brief](.impeccable/surfaces/frontend-src-programmer-js.md) and the [development guide](docs/DEVELOPMENT.md). The new Programmer design is proposed. Owner approval is required before extending the overhaul across the application or releasing it.
+Read [PRODUCT.md](PRODUCT.md) before changing the lighting workflow. For a frontend change, read [DESIGN.md](DESIGN.md), the [Programmer surface brief](.impeccable/surfaces/frontend-src-programmer-js.md) and the [development guide](docs/DEVELOPMENT.md). The owner selected Concept A for the Programmer, Concept B for its layout and colour controls, and Concept C as the reference for the Playback wing. Owner approval is required before extending the overhaul across the application or releasing it.
 
 Use Impeccable for relevant frontend design and review. Reuse GrandHA's existing components, lighting vocabulary and design tokens. Keep fixture identity, selection order, blind values, reported output and playback ownership legible. Maintain information density with meaningful rows and pools. Test keyboard access, Home Assistant light and dark themes, touch layouts, larger libraries and recovery after reconnection. Use the local simulator for development and synthetic screenshots. Record approved changes in the design system and its sidecar. [Design tooling](docs/design/TOOLING.md)
 

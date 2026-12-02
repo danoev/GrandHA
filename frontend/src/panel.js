@@ -24,6 +24,9 @@ import {
   objectLibrary,
 } from './programmer.js';
 import { deskInputEvent, deskAction } from './desk-actions.js';
+import { attributeAction, attributeInput, mountAttributeControls } from './attribute-controls.js';
+import { paintFixtureWorkspace } from './fixture-workspace.js';
+import { prepareTimeline } from './effect-timeline.js';
 import { community, communityAction } from './community.js';
 class GrandHAPanel extends HTMLElement {
   constructor() {
@@ -91,6 +94,8 @@ class GrandHAPanel extends HTMLElement {
         if (ev.target.dataset.disclosure === 'environment') this.envOpen = ev.target.open;
         if (ev.target.dataset.disclosure === 'inspector') this.inspectorOpen = ev.target.open;
         if (ev.target.dataset.disclosure === 'selection') this.selectionOpen = ev.target.open;
+        if (ev.target.dataset.disclosure === 'timeline-warnings')
+          this.timelineWarningsOpen = ev.target.open;
         if (ev.target.dataset.disclosure === 'effect-meta') this.effectMetaOpen = ev.target.open;
       },
       true,
@@ -238,7 +243,10 @@ class GrandHAPanel extends HTMLElement {
       throw Error('This panel needs API version 1. Reload Home Assistant and refresh the browser.');
     const wasOffline = this.offline;
     this.offline = false;
-    if (wasOffline) this.error = '';
+    if (wasOffline) {
+      this.error = '';
+      this.timelineKey = null;
+    }
     this.data = data;
     const expired = this.liveId && !data.playbacks.some((p) => p.id === this.liveId);
     if (expired) this.liveId = null;
@@ -305,6 +313,7 @@ class GrandHAPanel extends HTMLElement {
         [el.scrollLeft, el.scrollTop],
       ]),
     );
+    if (d && programmer && !this.draft) prepareTimeline(this);
     let page = '';
     if (!d)
       page = `<div class="loading">${this.error ? 'Connection unavailable' : 'Connecting to GrandHA…'}</div>`;
@@ -348,6 +357,7 @@ class GrandHAPanel extends HTMLElement {
     <div class="banner-live" data-live-banner ${d?.playbacks?.some((p) => p.preview) ? '' : 'hidden'}><strong>${demo ? 'Simulated live preview active' : 'Live preview controls real fixtures'}</strong><span data-preview-targets>${e(this.targetNames(d?.playbacks.filter((run) => run.preview) || []))}</span>${btn('Open playbacks', 'nav', 'Playbacks')} ${btn('Stop previews', 'stop-previews', '', 'halt')}</div>
     <div role="status" class="notice" ${this.notice ? '' : 'hidden'}>${e(this.notice || '')}</div>${page}</main></div>
     <footer><span class="footer-brand">GRANDHA</span><span>${e(this.view)}</span><span>${this.draft?.fixture_ids?.length ?? (this.draft?.group_id && d ? targetRows(this.draft, d).length : this.desk.selected.length)} selected</span><span data-foot-active>${d?.playbacks?.length ?? 0} playbacks</span></footer></div>`;
+    if (d && programmer && !this.draft) mountAttributeControls(this);
     const heading = this.shadowRoot.querySelector('main h2');
     if (heading) {
       heading.tabIndex = -1;
@@ -368,6 +378,8 @@ class GrandHAPanel extends HTMLElement {
     if (this.plan) this.paint();
   }
   haltSim() {
+    this.simRequest = (this.simRequest || 0) + 1;
+    this.simOrigin = null;
     cancelAnimationFrame(this.animation);
     this.animation = 0;
     this.simPlaying = false;
@@ -401,7 +413,7 @@ class GrandHAPanel extends HTMLElement {
       this.helpDrafts[this.helpKey] = el.value;
       return;
     }
-    if (deskInputEvent(this, el, commit)) return;
+    if (attributeInput(this, el, commit) || deskInputEvent(this, el, commit)) return;
     if (el.dataset.filter) {
       if (el.tagName === 'SELECT' && !commit) return;
       this[el.dataset.filter] = el.value;
@@ -524,21 +536,27 @@ class GrandHAPanel extends HTMLElement {
     this.execDraft = null;
     if (this.liveId) await this.api('control', { action: 'stop', playback_id: this.liveId });
     this.liveId = null;
-    this.haltSim();
-    this.draft = null;
-    this.kind = null;
+    this.closeEditor();
     this.settingsDraft = null;
-    this.conflict = false;
-    this.dirty = false;
     this.notice = '';
     this.error = '';
     return true;
   }
-  begin(kind, row, dupe = false) {
+  closeEditor() {
+    this.haltSim();
+    this.draft = null;
+    this.kind = null;
+    this.programmerEffectEditor = false;
+    this.conflict = false;
+    this.dirty = false;
+  }
+  begin(kind, row, dupe = false, programmerEffect = false) {
     this.kind = kind;
+    this.programmerEffectEditor = programmerEffect;
     this.draftRevision = this.data.revision;
-    this.view =
-      kind === 'fixtures'
+    this.view = programmerEffect
+      ? 'Programmer'
+      : kind === 'fixtures'
         ? 'Patch'
         : kind === 'effects' && row?.type === 'sequence'
           ? 'Sequences'
@@ -559,7 +577,7 @@ class GrandHAPanel extends HTMLElement {
       delete this.draft.number;
       this.draft.name += ' copy';
     }
-    this.dirty = !row || dupe;
+    this.dirty = !row || dupe || programmerEffect;
     this.stepIndex = 0;
     this.selectionOpen = true;
     this.resetFilters();
@@ -575,15 +593,23 @@ class GrandHAPanel extends HTMLElement {
     await this.reload(true);
     return result;
   }
-  async simulate(effect = this.draft) {
+  async simulate(effect = this.draft, origin = 'editor') {
     validatedDraft(effect, 'effects');
     const version = this.editVersion;
+    const request = (this.simRequest = (this.simRequest || 0) + 1);
     effect = structuredClone(effect);
     const plan = await this.api('control', { action: 'simulate', effect });
-    if (!this.draft || version !== this.editVersion) return;
+    if (
+      request !== this.simRequest ||
+      version !== this.editVersion ||
+      (origin === 'desk' ? this.view !== 'Programmer' || this.draft : !this.draft)
+    )
+      return;
     this.haltSim();
     this.plan = plan;
-    this.previewFixtures = structuredClone(this.data.fixtures);
+    this.simOrigin = origin;
+    const fixtures = new Map(this.data.fixtures.map((f) => [f.id, f]));
+    this.previewFixtures = plan.fixture_ids.map((id) => structuredClone(fixtures.get(id)));
     this.previewDefinition = structuredClone(effect);
     this.simTime = 0;
     this.simCue = 0;
@@ -608,18 +634,19 @@ class GrandHAPanel extends HTMLElement {
     const sampleDefinition = cue
       ? { ...this.previewDefinition, repeat: null, max_duration: null }
       : this.previewDefinition;
-    const rows = this.plan.fixture_ids.map((id) => this.previewFixtures.find((f) => f.id === id));
-    let sample;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const samples = new Map();
+    for (const [i, id] of this.plan.fixture_ids.entries()) {
+      if (this.previewFixtures[i])
+        samples.set(
+          id,
+          fixtureSample(samplePlan, i, elapsed, this.previewFixtures[i], sampleDefinition, reduced),
+        );
+    }
+    if (this.simOrigin === 'desk') paintFixtureWorkspace(this.shadowRoot, samples);
     this.shadowRoot.querySelectorAll('[data-tile]').forEach((el, i) => {
-      if (!rows[i]) return;
-      sample = fixtureSample(
-        samplePlan,
-        i,
-        elapsed,
-        rows[i],
-        sampleDefinition,
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-      );
+      const sample = samples.get(this.plan.fixture_ids[i]);
+      if (!sample) return;
       const emitter = el.querySelector('.tile-emitter');
       emitter.style.backgroundColor = sample.color;
       emitter.style.opacity = sample.on ? Math.max(0.04, sample.brightness / 100) : 0.03;
@@ -627,7 +654,7 @@ class GrandHAPanel extends HTMLElement {
     });
     const reachedLimit = cue
       ? this.plan.max_duration != null && this.manualTotal + clock >= this.plan.max_duration
-      : sample?.done;
+      : samples.values().next().value?.done;
     if (reachedLimit && this.simPlaying) {
       this.simCompleted = true;
       this.simPlaying = false;
@@ -640,6 +667,8 @@ class GrandHAPanel extends HTMLElement {
     const cycle = this.plan.cycle_duration;
     const position = cycle > 0 ? elapsed % cycle : 0;
     const frame = cue ?? this.plan.frames.findLast((f) => f.at <= position);
+    const lanes = this.shadowRoot.querySelector('.timing-sheet');
+    if (lanes && cycle > 0) lanes.style.setProperty('--playhead', (100 * position) / cycle + '%');
     if (track && cycle > 0) track.style.setProperty('--position', (100 * position) / cycle + '%');
     if (status)
       status.textContent =
@@ -678,6 +707,8 @@ class GrandHAPanel extends HTMLElement {
     }
   }
   async act(action, id) {
+    if (['desk-colour', 'desk-power', 'desk-intensity'].includes(action)) this.haltSim();
+    if (attributeAction(this, action)) return;
     if (action.startsWith('help-')) return communityAction(this, action.slice(5), id);
     if (action.startsWith('desk-')) return deskAction(this, action.slice(5), id);
     const d = this.draft,
@@ -791,18 +822,54 @@ class GrandHAPanel extends HTMLElement {
       this.render();
       return;
     }
-    if (action === 'save') {
+    if (action === 'save' || action === 'use-in-programmer') {
+      const inProgrammer = action === 'use-in-programmer';
+      if (
+        inProgrammer &&
+        (!this.programmerEffectEditor || this.kind !== 'effects' || ['static', 'sequence'].includes(d.type))
+      )
+        throw Error('Use Save for static looks and sequences.');
       const invalid = this.shadowRoot.querySelector('input:invalid');
       if (invalid) {
         invalid.reportValidity();
         return;
       }
       const value = structuredClone(validatedDraft(d, this.kind));
-      const version = this.editVersion;
+      const version = this.editVersion,
+        gen = this.generation;
       if (this.kind === 'effects') await this.api('control', { action: 'simulate', effect: value });
-      if (version !== this.editVersion) {
-        this.notice = 'Draft changed during validation. Save again to use the latest values.';
+      if (!this.isConnected || gen !== this.generation || !this.draft) return;
+      if (this.draft !== d || version !== this.editVersion) {
+        this.notice = inProgrammer
+          ? 'Draft changed during validation. Choose Use in Programmer again.'
+          : 'Draft changed during validation. Save again to use the latest values.';
         this.render();
+        return;
+      }
+      if (inProgrammer) {
+        const lease = this.liveId;
+        if (lease) {
+          await this.control('stop', { playback_id: lease });
+          if (this.liveId === lease) this.liveId = null;
+          if (
+            !this.isConnected ||
+            gen !== this.generation ||
+            this.draft !== d ||
+            version !== this.editVersion
+          ) {
+            if (this.draft) {
+              this.notice = 'Draft changed while releasing Live Preview. Choose Use in Programmer again.';
+              this.render();
+            }
+            return;
+          }
+        }
+        this.desk.useWorkingMotion(value, this.data);
+        this.closeEditor();
+        this.notice =
+          'Using ' + value.name + ' in the Programmer. Store to keep this effect in the Library.';
+        this.render();
+        this.shadowRoot.querySelector('[data-page-heading]')?.focus({ preventScroll: true });
         return;
       }
       const saved = await this.mutate(this.kind, 'save', value, this.draftRevision);

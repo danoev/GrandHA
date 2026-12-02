@@ -15,7 +15,7 @@ The initial vertical implementation covers configuration, patching and capabilit
 
 ## Programmer design review
 
-The first Programmer proposal was rejected on visual and interaction design grounds. Three local workstations now implement the same programming exercise with different layouts and controls. The owner will select a direction for interactive refinement before design consolidation or wider implementation. Distribution requires separate approval. [Concept comparison](design/concepts/README.md) · [First proposal](design/REVIEW.md) · [Released interface audit](design/AUDIT.md)
+The first Programmer proposal was rejected on visual and interaction design grounds. The owner selected A for the technical Programmer, B for its logical layout and colour inspector and C for a future Playback wing. The local candidate implements and tests the consolidated Programmer. Owner review of this working example precedes design changes in other workspaces. Playback intensity and speed masters require backend implementation within active fixture ownership and command limits. Distribution requires separate approval. [Working candidate and evidence](design/consolidated/README.md) [Concept comparison](design/concepts/README.md) · [First proposal](design/REVIEW.md) · [Released interface audit](design/AUDIT.md)
 
 ## Subsequent implementation
 

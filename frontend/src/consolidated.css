@@ -1,0 +1,448 @@
+/* One continuous working surface, with lighting colour reserved for programmed output. */
+.consolidated-desk {
+  --desk-key: var(--desk-raised);
+  --desk-tint: light-dark(#dee9ed, #2b393c);
+  --desk-hair: light-dark(#d2d9d5, #373e39);
+  --desk-unit: var(--desk-select);
+}
+.programmer-workspace .page:has(.consolidated-desk) {
+  padding: 12px clamp(8px, 1.3vw, 22px) 8px;
+}
+.consolidated-desk .desk-title {
+  padding: 2px 0 10px;
+}
+.consolidated-desk .desk-composition {
+  display: grid;
+  grid-template-columns: clamp(178px, 15%, 248px) minmax(0, 1fr) clamp(245px, 21%, 330px);
+  gap: 0;
+  align-items: stretch;
+  border-inline: 1px solid var(--desk-line);
+  background: var(--desk-surface);
+}
+.consolidated-desk .desk-composition > * {
+  min-width: 0;
+  max-height: clamp(357px, 48dvh, 600px);
+  overflow: auto;
+  border: 0;
+}
+.consolidated-desk .desk-composition > * + * {
+  border-left: 1px solid var(--desk-line);
+}
+.consolidated-desk .object-pools {
+  display: block;
+  padding: 9px 10px 7px;
+  margin: 0;
+}
+.consolidated-desk .pool-heading,
+.consolidated-desk .timeline-heading h3 {
+  margin: 0;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  font-weight: 650;
+}
+.consolidated-desk .object-pools .bank-head {
+  min-height: 0;
+  padding: 8px 0 4px;
+}
+.consolidated-desk .object-pools .bank-head h3 {
+  font-size: 12px;
+  letter-spacing: 0;
+}
+.consolidated-desk .object-pools .bank-head small,
+.consolidated-desk .preset-pool h4 {
+  font: 11px/1.4 var(--desk-mono);
+}
+.consolidated-desk .preset-pool h4 {
+  padding-top: 3px;
+  margin: 0 0 2px;
+}
+.consolidated-desk .group-pool,
+.consolidated-desk .preset-keys {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+.consolidated-desk .object-pools :is(.group-pool, .preset-pool) {
+  max-height: none;
+  overflow: visible;
+}
+.consolidated-desk .preset-pool:has([data-desk='presetFilter']),
+.consolidated-desk .group-pool:has([data-desk='groupFilter']) {
+  max-height: clamp(170px, 25dvh, 280px);
+  overflow: auto;
+}
+.consolidated-desk .object-key {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 27px;
+  border: 0;
+  border-bottom: 1px solid var(--desk-hair);
+  border-radius: 0;
+  padding: 3px 4px;
+  background: transparent;
+  line-height: 1.2;
+}
+.consolidated-desk .object-key:hover {
+  background: var(--desk-raised);
+}
+.consolidated-desk .object-key[aria-pressed='true'] {
+  box-shadow: inset 2px 0 var(--desk-select);
+  background: var(--desk-tint);
+}
+.consolidated-desk .object-key strong {
+  flex: 1;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  font-weight: 550;
+}
+.consolidated-desk .object-key small {
+  font: 10px/1.2 var(--desk-mono);
+  white-space: nowrap;
+  flex-shrink: 0;
+  text-align: right;
+}
+.consolidated-desk .object-key .desk-swatch {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 10px;
+  border-radius: 1px;
+}
+.consolidated-desk .desk-search {
+  width: 100%;
+}
+.consolidated-desk .effect-timeline,
+.consolidated-desk .desk-record {
+  border: 1px solid var(--desk-line);
+  background: var(--desk-surface);
+  margin-top: 0;
+}
+.consolidated-desk .timeline-heading,
+.consolidated-desk .desk-record > .bank-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 7px 10px;
+  min-height: 0;
+  border-bottom: 1px solid var(--desk-line);
+}
+.timeline-heading > span {
+  color: var(--desk-muted);
+  font: 11px/1.5 var(--desk-mono);
+}
+.timeline-heading [data-sim-state] {
+  margin-left: auto;
+  color: var(--desk-select);
+}
+.timeline-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(245px, 21%, 330px);
+}
+.timing-sheet {
+  padding: 5px 10px 7px;
+  max-height: 240px;
+  overflow: auto;
+  min-width: 0;
+  align-self: start;
+}
+.time-fixture,
+.time-ruler {
+  display: grid;
+  align-items: center;
+  grid-template-columns: clamp(116px, 17%, 200px) minmax(0, 1fr);
+  gap: 9px;
+}
+.time-fixture:has(.time-reading),
+.time-ruler:has(> span:last-child:not(:first-child)) {
+  grid-template-columns: clamp(116px, 17%, 200px) minmax(0, 1fr) 52px;
+}
+.time-ruler {
+  color: var(--desk-muted);
+  font: 10px/1.5 var(--desk-mono);
+  border-bottom: 1px solid var(--desk-hair);
+  padding: 4px 0;
+}
+.time-ruler div {
+  display: flex;
+  justify-content: space-between;
+}
+.time-fixture {
+  min-height: 24px;
+  border-bottom: 1px solid var(--desk-hair);
+}
+.time-name {
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.time-name b {
+  font: 11px var(--desk-mono);
+  margin-right: 5px;
+  color: var(--desk-muted);
+}
+.time-rail {
+  position: relative;
+  height: 17px;
+  background: var(--desk-bg);
+  overflow: hidden;
+}
+.time-block {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--desk-line);
+}
+.time-block i {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--level);
+  min-height: 2px;
+  background: color-mix(in srgb, var(--lane-colour) 47%, var(--desk-bg));
+  border-top: 1px solid var(--lane-colour);
+  clip-path: polygon(0 100%, var(--fade) 0, 100% 0, 100% 100%);
+}
+.timing-sheet:has(.time-reading) .time-rail::after {
+  content: '';
+  position: absolute;
+  left: var(--playhead, 0%);
+  inset-block: 0;
+  border-left: 2px solid var(--desk-ink);
+}
+.time-reading {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: 11px var(--desk-mono);
+}
+.time-reading .tile-emitter {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 0;
+}
+.timeline-empty,
+.timeline-warnings {
+  font-size: 12px;
+  color: var(--desk-muted);
+  margin: 12px 0;
+}
+.timeline-warnings {
+  padding: 0 12px 0 25px;
+  color: var(--desk-live);
+}
+.timing-controls {
+  display: grid;
+  align-content: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-left: 1px solid var(--desk-line);
+  padding: 7px 10px;
+  gap: 4px 8px;
+}
+.consolidated-desk .field {
+  margin: 0;
+  min-width: 0;
+}
+.consolidated-desk .field > span {
+  font-size: 11px;
+  font-weight: 500;
+}
+.consolidated-desk :is(input, select) {
+  min-width: 0;
+  max-width: 100%;
+  border-radius: 2px;
+}
+.consolidated-desk .timing-controls :is(input, select),
+.consolidated-desk .record-strips :is(input, select) {
+  width: 100%;
+  min-height: 27px;
+  padding: 3px 5px;
+  font-size: 12px;
+}
+.timing-actions,
+.simulation-transport {
+  display: flex;
+  gap: 4px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.timing-controls .timing-actions,
+.timing-controls .simulation-transport {
+  grid-column: 1/-1;
+}
+.consolidated-desk :is(.timing-actions, .simulation-transport, .record-strips) button {
+  font-size: 12px;
+  min-height: 28px;
+  padding: 4px 7px;
+  white-space: nowrap;
+}
+.consolidated-desk .desk-record {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  border-top: 0;
+  box-shadow: 0 -1px var(--desk-line);
+}
+.consolidated-desk .desk-record > .bank-head {
+  justify-content: start;
+}
+.consolidated-desk .desk-record > .bank-head h3 {
+  font-size: 14px;
+}
+.consolidated-desk .record-strips {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 16px;
+  padding: 6px 10px;
+}
+.consolidated-desk .recall-strip {
+  border-left: 1px solid var(--desk-line);
+  padding-left: 12px;
+}
+.consolidated-desk .desk-command-line {
+  margin: 0;
+  border-top: 0;
+  padding: 3px 4px;
+}
+.consolidated-desk .desk-command-line button {
+  min-height: 25px;
+}
+@container grandha-desk (min-width:731px) and (max-width:1050px) {
+  .consolidated-desk .desk-composition {
+    grid-template-columns: 150px minmax(0, 1fr) 224px;
+  }
+  .consolidated-desk .object-pools {
+    padding-inline: 7px;
+  }
+}
+@container grandha-desk (max-width:730px) {
+  .consolidated-desk .desk-composition {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .consolidated-desk .desk-composition > * {
+    max-height: none;
+    overflow: visible;
+  }
+  .consolidated-desk .desk-composition > * + * {
+    border-left: 0;
+  }
+  .consolidated-desk .desk-register {
+    order: -1;
+  }
+  .consolidated-desk .object-pools {
+    border-block: 1px solid var(--desk-line);
+  }
+  .consolidated-desk .object-pools :is(.group-pool, .preset-keys) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  }
+  .timeline-body,
+  .consolidated-desk .record-strips {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .timing-controls {
+    border-left: 0;
+    border-top: 1px solid var(--desk-line);
+  }
+  .consolidated-desk .recall-strip {
+    padding: 6px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--desk-line);
+  }
+  .consolidated-desk .desk-record {
+    position: static;
+  }
+  .consolidated-desk .record-strips {
+    gap: 8px;
+  }
+  .consolidated-desk .timeline-heading {
+    flex-wrap: wrap;
+    gap: 3px 8px;
+  }
+  .time-fixture,
+  .time-ruler,
+  .time-fixture:has(.time-reading),
+  .time-ruler:has(> span:last-child:not(:first-child)) {
+    grid-template-columns: 98px minmax(0, 1fr);
+    gap: 4px;
+  }
+  .time-ruler:has(> span:last-child:not(:first-child)),
+  .time-fixture:has(.time-reading) {
+    grid-template-columns: 98px minmax(0, 1fr) 37px;
+  }
+  .time-name {
+    font-size: 11px;
+  }
+}
+@media (pointer: coarse) {
+  .consolidated-desk .object-key,
+  .consolidated-desk
+    :is(.timing-actions, .simulation-transport, .record-strips, .desk-command-line)
+    button {
+    min-height: 40px;
+  }
+}
+
+.consolidated-desk .timeline-warnings {
+  margin: 0;
+  padding: 4px 10px;
+  border-top: 1px solid var(--desk-hair);
+  font-size: 11px;
+}
+.timeline-warnings summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.timeline-warnings ul {
+  margin: 5px 0;
+  padding-left: 18px;
+}
+
+/* Keep recording in normal flow while shorter laptop work areas scroll independently. */
+@container grandha-desk (min-width:731px) {
+  .programmer-workspace main:has(.consolidated-desk) {
+    display: flex;
+    flex-direction: column;
+  }
+  .programmer-workspace .page:has(.consolidated-desk) {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    margin-block: 0;
+  }
+  .consolidated-desk {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+  }
+  .consolidated-desk > :not(.desk-work-area) {
+    flex-shrink: 0;
+  }
+  .consolidated-desk .desk-work-area {
+    min-height: 110px;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .consolidated-desk .desk-record {
+    position: relative;
+  }
+}
+.time-block small {
+  position: absolute;
+  inset: 1px auto auto 4px;
+  padding: 0 3px;
+  color: var(--desk-ink);
+  background: var(--desk-bg);
+  font: 10px/1.35 var(--desk-mono);
+  white-space: nowrap;
+}
+@container grandha-desk (max-width:730px) {
+  .time-block small {
+    display: none;
+  }
+}

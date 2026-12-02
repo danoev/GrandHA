@@ -30,6 +30,7 @@ panel.hass = {
         panel.desk.subset('even');
         panel.desk.apply({ rgb_color: [0, 255, 0] });
         panel.desk.readSelection();
+        panel.desk.motionScope = 'programmed';
         panel.desk.recordName = 'Christmas alternating look';
       }
     }

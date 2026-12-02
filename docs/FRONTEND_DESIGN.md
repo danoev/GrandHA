@@ -1,8 +1,8 @@
 # Sidebar and Programmer design
 
-## Local Programmer studies
+## Selected Programmer direction
 
-The owner rejected the first proposal at `524748a`. The current comparison includes a fixture worksheet, a creative studio with a selectable lighting plot, and a banked fader surface. The approval decision concerns layout, operation and visual identity. The integration and historical design records remain available for reference. [Three working studies and screenshots](design/concepts/README.md) · [Historical Programmer review](design/REVIEW.md)
+The selected local Programmer uses Concept A’s workstation layout, Concept B’s spatial plot and colour editing, and one shared working buffer. The separate Playbacks workspace remains the destination for executor assignments. The wider visual rollout awaits owner review. [Consolidated working example](design/consolidated/README.md) [Three working studies and screenshots](design/concepts/README.md) · [Historical Programmer review](design/REVIEW.md)
 
 ## Released workspace in 0.1.0-beta.2
 
@@ -24,6 +24,6 @@ The ordered selection, temporary values per fixture, saved source object and com
 
 A common preset is applied to the current selection. Later per-fixture colour changes replace its colour representation and retain other programmed attributes. The sparse recording stores only touched values. Choosing a linked preset in the effect editor instead keeps the preset UUID until compilation. Controls expose supported colour and white channels and applicable timing choices. Compilation resolves the complete selection and presents warnings before live playback.
 
-A live Programmer audition takes an explicit snapshot of the current draft. Applying revised values requires a deliberate re-audition through the same bounded backend. A saved effect is independent of that lease. A selected executor page is passive until the operator starts a playback. The view subscribes to backend changes and retrieves authoritative state on reconnect. Playback availability, stale revisions and unavailable fixtures must remain visible even when an editing panel is open.
+Live Preview takes an explicit snapshot of the current Programmer look. Applying revised values requires a deliberate new snapshot through the same bounded backend. A saved effect is independent of that lease. A selected executor page is passive until the operator starts a playback. The view subscribes to backend changes and retrieves authoritative state on reconnect. Playback availability, stale revisions and unavailable fixtures must remain visible even when an editing panel is open.
 
 The tablet presentation retains large playback controls. Narrow spaces stack related controls and offer a collapsible workspace menu. Fixture layouts keep their two-dimensional positions within a horizontally scrollable grid. Text buttons and numeric placement offer alternatives to colour-only indicators and drag gestures. The synthetic browser checks cover Chromium at five widths. Independent screen-reader, touch-device and professional operator assessments remain open. [Frontend build and checks](../frontend/README.md) · [Beta testing](BETA_TESTING.md)

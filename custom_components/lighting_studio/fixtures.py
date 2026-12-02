@@ -95,6 +95,8 @@ class Fixtures:
             "max_color_temp_kelvin": attrs.get("max_color_temp_kelvin"),
             "brightness": attrs.get("brightness"),
             "rgb_color": attrs.get("rgb_color"),
+            "rgbw_color": attrs.get("rgbw_color"),
+            "rgbww_color": attrs.get("rgbww_color"),
             "color_mode": attrs.get("color_mode"),
             "color_temp_kelvin": attrs.get("color_temp_kelvin"),
             "members": self.members(entity_id) if not orphan else [],

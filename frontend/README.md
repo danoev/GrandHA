@@ -24,9 +24,9 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-On a Linux CI runner, use `npx playwright install --with-deps chromium`. If Python is installed under a versioned name, set `PYTHON=python3.13`. To test an existing Chrome installation, set `CHROME_BIN` to its executable. To regenerate the representative screenshots, run `npm run test:browser -- --screenshots`. Prettier and Playwright versions are pinned in the development lockfile.
+On a Linux CI runner, use `npx playwright install --with-deps chromium`. If Python is installed under a versioned name, set `PYTHON=python3.13`. To test an existing Chrome installation, set `CHROME_BIN` to its executable. To regenerate the consolidated screenshots, run `node tests/consolidated-review.mjs --screenshots` from the frontend directory. Prettier and Playwright versions are pinned in the development lockfile.
 
-The suite covers the professional per-fixture Store/Recall workflow, manual cues, executor assignments, saved layouts, local feedback drafts, patching, group order, presets, cue editing, saving, simulator controls, preview confirmation and expiry, playback restart, Stop All, reconnect, stale revisions and responsive layouts. It exercises the same panel and compiler shipped to Home Assistant. The demo adapter supplies synthetic fixtures for this suite. The repository's Home Assistant runtime tests exercise registration, asset serving, permissions and light commands on the HA adapter.
+The consolidated review also checks editing across Worksheet, Layout and Split, keyboard focus, the six-pendant chase, RGBWW channel preservation, preview leases and direct executor assignment. Run `node frontend/tests/consolidated-review.mjs --screenshots` with the same browser environment to update the review images. The suite covers the professional per-fixture Store/Recall workflow, manual cues, executor assignments, saved layouts, local feedback drafts, patching, group order, presets, cue editing, saving, simulator controls, preview confirmation and expiry, playback restart, Stop All, reconnect, stale revisions and responsive layouts. It exercises the same panel and compiler shipped to Home Assistant. The demo adapter supplies synthetic fixtures for this suite. The repository's Home Assistant runtime tests exercise registration, asset serving, permissions and light commands on the HA adapter.
 
 ## Data flow
 
@@ -36,13 +36,13 @@ Fixture selection, text editing and simulated preview never start a live action.
 
 ## Programmer workspace design
 
-The fixture and preset pools share the screen with the ordered selection and attribute bank. Selection, patch order, per-fixture programmed attributes and reported fixture state are independent. Tile text identifies selected positions and explicitly programmed values, with **Unchanged** for fixtures whose attributes have yet to be set. Attribute controls appear for capabilities advertised in the selection. The compiler validates every target again before storage and live output.
+Groups & Presets and Attribute Controls are available alongside Worksheet, Layout and Split. Selection, patch order, per-fixture programmed attributes and reported fixture state are independent. Tile text identifies selected positions and explicitly programmed values, with **Unchanged** for fixtures whose attributes have yet to be set. Attribute controls appear for capabilities advertised in the selection. The compiler validates every effect target before live output.
 
-**Store** records a fixed look, an ordered group, a common preset, a new sequence or a cue for an existing sequence. **Build step effect** opens the shared step and cue editor. Full group selections can remain linked in a dynamic effect, and steps may link reusable presets. **Recall** returns sparse looks and cues to the Programmer or opens the step editor for dynamic programming. Recording an edit back into a recalled source requires explicit **Update**.
+**Store** records a fixed look, a step effect, an ordered group, a common preset, a new sequence or a cue for an existing sequence. **Edit steps** opens the shared step and cue editor. Full group selections can remain linked in a dynamic effect, and steps may link reusable presets. **Recall** loads fixed looks, individual sequence cues or a complete dynamic effect into the Programmer. Recording an edit back into a recalled source requires explicit **Update**.
 
 The layout grid stores fixture UUIDs and integer cell positions. Dragging, choosing an empty cell and entering column/row coordinates are alternative ways to position a fixture. Layout selection changes only temporary programmer selection. Executor assignments reference saved effect identifiers and use the same backend as Home Assistant switches and actions. Named pages group these assignments for a season or occasion.
 
-The default is **Blind programming**. **Preview live snapshot** validates and auditions the current draft. **Apply live edits** asks for confirmation, releases the older lease, restores the old snapshot and starts a fresh audition. **Release** ends temporary control. Sliders and attribute entry never stream commands to the light services.
+The default is **Blind programming**. **Live Preview** validates the staged look and asks for confirmation. **Apply live edits** asks for confirmation, releases the older lease, restores the old snapshot and starts a fresh audition. **Release** ends temporary control. Sliders and attribute entry never stream commands to the light services.
 
 ## Help and release links
 

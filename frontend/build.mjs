@@ -7,13 +7,30 @@ import { panelVersion } from './src/model.js';
 
 const base = path.dirname(fileURLToPath(import.meta.url));
 const output = path.join(base, '../custom_components/lighting_studio/frontend/grandha-panel.js');
-const modules = ['model', 'views', 'editor', 'programmer', 'desk-actions', 'community', 'panel'];
+const modules = [
+  'model',
+  'views',
+  'editor',
+  'programmer',
+  'fixture-workspace',
+  'attribute-controls',
+  'effect-timeline',
+  'desk-actions',
+  'community',
+  'panel',
+];
 const { githubRepository } = JSON.parse(await readFile(path.join(base, 'project-links.json'), 'utf8'));
 if (githubRepository !== null && !/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/.test(githubRepository))
   throw Error('Configure a canonical HTTPS GitHub repository URL or null');
 const styles = (
   await Promise.all(
-    ['panel.css', 'programmer-shell.css'].map((file) => readFile(path.join(base, 'src', file), 'utf8')),
+    [
+      'panel.css',
+      'programmer-shell.css',
+      'consolidated.css',
+      'fixture-workspace.css',
+      'attribute-controls.css',
+    ].map((file) => readFile(path.join(base, 'src', file), 'utf8')),
   )
 ).join('\n');
 const { version } = JSON.parse(await readFile(path.join(base, 'package.json'), 'utf8'));
@@ -29,7 +46,7 @@ for (const name of modules) {
   result +=
     source
       .replace(
-        /^import \{[^}]+\} from '\.\/(?:model|views|editor|programmer|desk-actions|community)\.js';\n/gm,
+        /^import \{[^}]+\} from '\.\/(?:model|views|editor|programmer|attribute-controls|fixture-workspace|effect-timeline|desk-actions|community)\.js';\n/gm,
         '',
       )
       .replace(/^export (?=(?:const|class|(?:async )?function) )/gm, '') + '\n';

@@ -1,5 +1,7 @@
 # First rehearsal and owner walkthrough
 
+This walkthrough covers the released 0.1.0-beta.2 controls. For the local consolidated Programmer, follow the [six-pendant Worksheet, Layout and Split exercise](design/consolidated/README.md).
+
 Allow about fifteen minutes for the two exercises. The [standalone demo](../demo/README.md) starts with six RGBWW pendants patched, Red, Green and 60% intensity presets, a Kitchen layout and a Christmas executor. On physical equipment start with two non-critical lamps and check Release before extending the group.
 
 ## Prepare the patch

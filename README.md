@@ -8,9 +8,9 @@ GrandHA is a local lighting programmer for Home Assistant. Select six kitchen pe
 
 **Experimental beta 0.1.0-beta.2 · GPL-3.0-only.** Designed for Home Assistant Core 2026.11.0 or newer. The tested versions are 2026.11.0 and 2026.11.3 with synthetic lights. Physical fixture testing and independent professional usability assessment are outstanding. The project name remains provisional. [Release notes](https://github.com/danoev/GrandHA/releases/tag/0.1.0-beta.2) · [Compatibility](docs/COMPATIBILITY.md) · [Licensing and branding](docs/LICENSING_REVIEW.md)
 
-## Compare three Programmer concepts
+## Review the consolidated Programmer
 
-Run `python3 demo/concept_server.py` from this checkout and open the comparison. Each local workstation starts with the same six synthetic pendants. The three designs are alternatives under owner review. The previous proposal is preserved at `524748a`. Marketplace installs the released **0.1.0-beta.2** interface. [Open the comparison](http://127.0.0.1:8794/) · [Screenshots, operating guide and measured results](docs/design/concepts/README.md)
+The local candidate has a numbered Worksheet, a spatial Layout and a Split view of the same six pendants. Change a colour in Blind, simulate a chase, store it and assign it to a playback page. Run `python3 demo/server.py --port 8795` to start the preview. Marketplace continues to serve **0.1.0-beta.2**. [Open the six-pendant Programmer](http://127.0.0.1:8795/?workspace=programmer&example=alternating) · [Review guide and screenshots](docs/design/consolidated/README.md) · [Original three studies](docs/design/concepts/README.md)
 
 ## Try the Programmer
 

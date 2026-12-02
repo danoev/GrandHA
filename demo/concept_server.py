@@ -19,7 +19,7 @@ for filename in ("index.html", "desk.js", "shell.css", "a.js", "a.css", "b.js", 
     ]
     ASSETS["/" + filename] = (DIRECTORY / filename, mime)
 ASSETS["/"] = ASSETS["/index.html"]
-for module in ("views", "model", "programmer"):
+for module in ("views", "model", "programmer", "fixture-workspace", "attribute-controls", "effect-timeline"):
     ASSETS["/" + module + ".js"] = (ROOT / "frontend" / "src" / (module + ".js"), "text/javascript")
 for concept in "abc":
     ASSETS["/" + concept + ".png"] = (

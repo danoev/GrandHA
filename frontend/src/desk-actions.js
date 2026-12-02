@@ -1,5 +1,6 @@
-import { draftEffect, colourKey, targetRows } from './model.js';
-import { deskKelvinRange } from './programmer.js';
+import { draftEffect, targetRows } from './model.js';
+import { fixtureWorkspace, fixtureWorkspaceAction, fixtureWorkspaceInput } from './fixture-workspace.js';
+import { prepareTimeline, refreshTimeline } from './effect-timeline.js';
 function editable(row) {
   const value = structuredClone(row);
   for (const k of ['entity_id', 'schema_version', 'created_at', 'updated_at']) delete value[k];
@@ -22,6 +23,7 @@ function rangeValue(value, name, min, max, integer = false) {
   return Number(value);
 }
 export function deskInputEvent(ui, el, commit) {
+  if (fixtureWorkspaceInput(ui, el, commit)) return true;
   const key = el.dataset.desk;
   if (!key) return false;
   const v = el.value;
@@ -30,16 +32,20 @@ export function deskInputEvent(ui, el, commit) {
     ui.render();
     return true;
   }
-  if (key === 'attrPct' || key === 'attrFader') {
-    ui.desk.attrPct = v;
-    const otherKey = key === 'attrPct' ? 'attrFader' : 'attrPct';
-    ui.shadowRoot.querySelector('[data-desk="' + otherKey + '"]').value = v;
-    return true;
-  }
-  if (key === 'motionTemplate') {
-    if (commit) {
-      ui.desk.setMotionTemplate(v);
-      ui.render();
+  if (key.startsWith('motion')) {
+    if (key === 'motionTemplate') {
+      if (!commit) return true;
+      if (v !== 'Stored effect') ui.desk.setMotionTemplate(v);
+    } else ui.desk[key] = v;
+    ui.desk.changed = true;
+    const stopped = ui.simOrigin === 'desk';
+    ui.haltSim();
+    if (el.tagName === 'SELECT') {
+      if (commit) ui.render();
+    } else {
+      prepareTimeline(ui);
+      refreshTimeline(ui);
+      if (stopped) ui.shadowRoot.querySelector('.desk-register').outerHTML = fixtureWorkspace(ui);
     }
     return true;
   }
@@ -57,15 +63,6 @@ export function deskInputEvent(ui, el, commit) {
     ui.auxDirty = true;
   } else {
     ui.desk[key] = v;
-    if (key === 'attrRGB') {
-      const readout = ui.shadowRoot.querySelector('[data-colour-readout]');
-      if (readout) readout.textContent = v.toUpperCase();
-    }
-    if (key === 'motionFade' || key === 'motionHold') {
-      ui.shadowRoot.querySelector('[data-cycle-readout]').textContent = ui.desk.motionCaption();
-      ui.shadowRoot.querySelector('[data-act="desk-guided"]').disabled =
-        ui.desk.motionDuration() == null || !ui.data.fixtures.length;
-    }
     if (commit && key === 'recallId') ui.desk.recallCue = 0;
     if (commit && ['recordDest', 'recallId', 'recordType'].includes(key))
       ui.desk.destRevision = ui.data.revision;
@@ -80,38 +77,49 @@ async function store(ui, update) {
     value,
     revision = d.revision;
   if (update) {
-    if (!p.source) throw Error('Recall a stored look or cue first.');
+    if (!p.source) throw Error('Recall stored programming first.');
     const saved = locate(d.effects, p.source.id, 'source');
     value = editable(saved);
     revision = p.source.revision;
-    if (
-      !window.confirm(
-        'Update ' +
-          saved.name +
-          (saved.type === 'sequence' ? ' · cue ' + (p.source.index + 1) : '') +
-          ' with this fixed per-fixture look?',
+    if (!['static', 'sequence'].includes(saved.type)) {
+      if (
+        !window.confirm(
+          'Update the step effect “' + saved.name + '” with the current pattern, targets and timing?',
+        )
       )
-    )
-      return;
-    const old = value.steps[p.source.index];
-    if (!old) throw Error('The stored cue changed. Recall it again.');
-    const meta = Object.fromEntries(
-      ['name', 'number', 'fade', 'hold'].filter((k) => old[k] != null).map((k) => [k, old[k]]),
-    );
-    value.steps[p.source.index] = { ...meta, fixture_values: p.values() };
-    if (saved.type === 'static') {
-      value.fixture_ids = p.ids();
-      delete value.group_id;
+        return;
+      value = { ...p.motionEffect(d, saved.name), id: saved.id, number: saved.number };
     } else {
-      const targets = targetRows(saved, d).map((f) => f.id);
-      if (p.ids().some((id) => !targets.includes(id)) && value.group_id)
-        throw Error('Add the fixtures to the linked sequence group before updating the cue.');
-      if (!value.group_id) value.fixture_ids = [...new Set([...targets, ...p.ids()])];
+      if (
+        !window.confirm(
+          'Update ' +
+            saved.name +
+            (saved.type === 'sequence' ? ' · cue ' + (p.source.index + 1) : '') +
+            ' with this fixed per-fixture look?',
+        )
+      )
+        return;
+      const old = value.steps[p.source.index];
+      if (!old) throw Error('The stored cue changed. Recall it again.');
+      const meta = Object.fromEntries(
+        ['name', 'number', 'fade', 'hold'].filter((k) => old[k] != null).map((k) => [k, old[k]]),
+      );
+      value.steps[p.source.index] = { ...meta, fixture_values: p.values() };
+      if (saved.type === 'static') {
+        value.fixture_ids = p.ids();
+        delete value.group_id;
+      } else {
+        const targets = targetRows(saved, d).map((f) => f.id);
+        if (p.ids().some((id) => !targets.includes(id)) && value.group_id)
+          throw Error('Add the fixtures to the linked sequence group before updating the cue.');
+        if (!value.group_id) value.fixture_ids = [...new Set([...targets, ...p.ids()])];
+      }
     }
   } else {
     const type = p.recordType,
       name = p.recordName.trim();
     if (type !== 'existing_preset' && !name) throw Error('Enter an object or cue name.');
+    if (type === 'effect') value = p.motionEffect(d, name);
     if (type === 'static') value = p.asEffect(name);
     if (type === 'group') {
       if (!p.selected.length) throw Error('Select fixtures for this group.');
@@ -153,6 +161,8 @@ async function store(ui, update) {
     }
   }
   if (!value) throw Error('Select a recording destination.');
+  if (kind === 'effects' && !['static', 'sequence'].includes(value.type))
+    await ui.api('control', { action: 'simulate', effect: value });
   const saved = await ui.mutate(kind, 'save', value, revision);
   if (kind === 'effects') {
     p.source = {
@@ -187,12 +197,32 @@ function position(ui, x, y) {
 export async function deskAction(ui, action, id) {
   const p = ui.desk,
     d = ui.data;
+  if (fixtureWorkspaceAction(ui, action, id)) return;
   if (action === 'jump') {
     const bank = ui.shadowRoot.querySelector('.' + CSS.escape(id));
     bank?.querySelector('h3')?.focus({ preventScroll: true });
     bank?.scrollIntoView({ block: 'start' });
     return;
   }
+  if (
+    [
+      'fixture',
+      'group',
+      'preset',
+      'all',
+      'odd',
+      'even',
+      'invert',
+      'previous',
+      'next',
+      'area',
+      'patch',
+      'reverse',
+      'clear-selection',
+      'clear-values',
+    ].includes(action)
+  )
+    ui.haltSim();
   if (action === 'fixture') p.toggle(id);
   else if (action === 'group') {
     const g = locate(d.groups, id, 'group');
@@ -214,71 +244,50 @@ export async function deskAction(ui, action, id) {
       return;
     if (ui.deskLive) await ui.control('stop', { playback_id: ui.deskLive });
     ui.deskLive = null;
+    ui.haltSim();
+    const recallId = p.recallId;
     p.clear();
-  } else if (action === 'intensity')
-    p.apply({ brightness_pct: rangeValue(p.attrPct, 'Intensity', 0, 100) });
-  else if (action === 'power') p.apply({ power: p.attrPower || 'on' });
-  else if (action === 'colour') {
-    const mode = p.attrMode;
-    if (mode === 'color_temp_kelvin') {
-      const targets = new Set(p.selected);
-      const [min, max] = deskKelvinRange(d.fixtures.filter((f) => targets.has(f.id)));
-      if (min > max) throw Error('No shared Kelvin range. Select a smaller group.');
-      p.apply({ [mode]: rangeValue(p.attrKelvin, 'Kelvin', min, max, true) });
-    } else {
-      if (!['rgb_color', 'rgbw_color', 'rgbww_color'].includes(mode) || !/^#[a-f\d]{6}$/i.test(p.attrRGB))
-        throw Error('Choose an RGB colour.');
-      const rgb = p.attrRGB
-        .slice(1)
-        .match(/../g)
-        .map((n) => parseInt(n, 16));
-      if (mode !== 'rgb_color') rgb.push(rangeValue(p.attrCold, 'White', 0, 255, true));
-      if (mode === 'rgbww_color') rgb.push(rangeValue(p.attrWarm, 'Warm white', 0, 255, true));
-      p.apply({ [mode]: rgb });
-    }
+    p.recallId = recallId;
+    p.recordName = '';
   } else if (action === 'store' || action === 'update') return store(ui, action === 'update');
   else if (action === 'recall') {
     const row = locate(d.effects, p.recallId, 'stored look or sequence');
     if (p.changed && !window.confirm('Replace the temporary programmer with the stored values?')) return;
+    ui.haltSim();
     if (['static', 'sequence'].includes(row.type))
       p.recall(row, row.type === 'static' ? 0 : Number(p.recallCue) || 0, d);
     else {
-      ui.begin('effects', row);
-      ui.view = 'Programmer';
+      const plan = await ui.api('control', { action: 'simulate', effect_id: row.id });
+      p.recallMotion(row, d, plan);
     }
+  } else if (action === 'assign-executor') {
+    const row = locate(d.effects, p.recallId, 'stored programming');
+    if (!(await ui.abandon())) return;
+    ui.view = 'Playbacks';
+    ui.execDraft = { name: row.name, effect_id: row.id, page: ui.execPage || 'Main' };
+    ui.auxRevision = d.revision;
+    ui.auxDirty = true;
   } else if (action === 'include') {
     ui.view = 'Programmer';
     p.recallId = id;
     p.recallCue = 0;
     ui.notice = 'Choose the cue to recall.';
-  } else if (action === 'simulate-look') {
-    const effect = p.asEffect(p.recordName || 'Programmer look');
-    ui.begin('effects', effect);
-    ui.view = 'Programmer';
-    ui.render();
-    await ui.simulate(effect);
+  } else if (action === 'simulate-look' || action === 'simulate-motion') {
+    const effect =
+      action === 'simulate-look' ? p.asEffect(p.recordName || 'Programmer look') : p.motionEffect(d);
+    await ui.simulate(effect, 'desk');
     return;
   } else if (action === 'guided' || action === 'sequence-new') {
     const effect =
       action === 'sequence-new'
         ? { ...draftEffect('Bedtime fade'), name: 'New sequence', progression: 'manual' }
-        : draftEffect(p.motionTemplate);
-    if (action === 'guided') {
-      if (!d.fixtures.length) throw Error('Patch fixtures before building an effect.');
-      if (p.motionDuration() == null) throw Error(p.motionCaption());
-      effect.fade = rangeValue(p.motionFade, 'Fade', 0, 86400);
-      effect.hold = rangeValue(p.motionHold, 'Hold', 0, 86400);
-      effect.distribution = p.motionDistribution;
-      const g = d.groups.find((g) => g.id === p.group);
-      if (g && JSON.stringify(g.fixture_ids) === JSON.stringify(p.selected)) {
-        delete effect.fixture_ids;
-        effect.group_id = g.id;
-      } else effect.fixture_ids = [...p.selected];
+        : p.motionEffect(d);
+    ui.haltSim();
+    ui.begin('effects', effect, false, action === 'guided');
+    if (action === 'sequence-new') {
+      ui.dirty = true;
+      ui.render();
     }
-    ui.begin('effects', effect);
-    if (action === 'guided') ui.view = 'Programmer';
-    ui.dirty = true;
-    ui.render();
     return;
   } else if (action === 'live' || action === 'reapply') {
     const effect = p.asEffect(),
@@ -293,7 +302,7 @@ export async function deskAction(ui, action, id) {
       epoch !== ui.stopEpoch ||
       !window.confirm(
         [
-          'Audition ' +
+          'Start Live Preview on ' +
             plan.fixture_ids.length +
             ' ' +
             mode +
@@ -340,9 +349,6 @@ export async function deskAction(ui, action, id) {
     ui.auxRevision = d.revision;
     ui.auxDirty = action === 'layout-new';
     ui.placeId = '';
-  } else if (action === 'layout-use') {
-    p.layoutId = id;
-    ui.view = 'Programmer';
   } else if (action === 'place-select') {
     ui.placeId = id;
     [ui.placeX, ui.placeY] = ui.layoutDraft.positions[id].map((v) => v + 1);

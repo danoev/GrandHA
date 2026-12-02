@@ -1,13 +1,13 @@
 /* The desk opts into these tokens. Other workspaces retain the beta.2 layout. */
 .programmer-workspace {
   container: grandha-desk / inline-size;
-  --desk-bg: light-dark(#f2f4f5, #101419);
-  --desk-surface: light-dark(#ffffff, #181e25);
-  --desk-raised: light-dark(#e8edf1, #202832);
-  --desk-line: light-dark(#b8c4ce, #35404c);
-  --desk-ink: light-dark(#18232e, #eaf0f6);
-  --desk-muted: light-dark(#435462, #a8b6c5);
-  --desk-select: light-dark(#174d77, #a7cef3);
+  --desk-bg: light-dark(#f0f2f1, #191d1c);
+  --desk-surface: light-dark(#fcfdfc, #222624);
+  --desk-raised: light-dark(#e5e9e7, #2b302e);
+  --desk-line: light-dark(#b6c1bb, #444c48);
+  --desk-ink: light-dark(#18211c, #eef1ee);
+  --desk-muted: light-dark(#46534d, #b0bbb5);
+  --desk-select: light-dark(#22546b, #a8cbd6);
   --desk-live: light-dark(#804400, #f2bd76);
   --desk-danger: light-dark(#922c29, #ffaea6);
   --canvas: var(--desk-bg);

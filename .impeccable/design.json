@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-01T23:02:27.567495+00:00",
-  "title": "GrandHA Programmer \u00b7 proposed",
+  "generatedAt": "2026-12-02T00:08:32.999863+00:00",
+  "title": "GrandHA consolidated Programmer",
   "extensions": {
     "breakpoints": [
       {
@@ -14,6 +14,10 @@
       },
       {
         "name": "Workspace menu",
+        "value": "700px"
+      },
+      {
+        "name": "Side-by-side Split by central workspace width",
         "value": "700px"
       }
     ],
@@ -41,14 +45,19 @@
       "name": "Compiled timing",
       "kind": "custom",
       "description": "Widths represent nominal compiled frame durations. Manual sequences advance on Go."
+    },
+    {
+      "name": "Fixture layout",
+      "kind": "custom",
+      "description": "Named logical patch positions share selection, editing and compiled screen simulation with the worksheet."
     }
   ],
   "narrative": {
-    "overview": "Read the buffer alongside the reported light. Give audition, recording and recall their own explicit actions.",
+    "overview": "Concept A supplies the workstation, Concept B its shared plot and colour controls, and Concept C the future executor presentation.",
     "rules": [
       {
         "name": "Output boundary",
-        "body": "Selection and editing send no physical light commands. Audition has named targets and an explicit release.",
+        "body": "Selection, editing, compiler timing and screen simulation stay Blind. Live Preview names its targets and offers explicit Release.",
         "section": "components"
       }
     ]
