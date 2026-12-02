@@ -15,7 +15,7 @@ The initial vertical implementation covers configuration, patching and capabilit
 
 ## Programmer design review
 
-The first Programmer proposal was rejected on visual and interaction design grounds. The owner selected A for the technical Programmer, B for its logical layout and colour inspector and C for a future Playback wing. The local candidate implements and tests the consolidated Programmer. Owner review of this working example precedes design changes in other workspaces. Playback intensity and speed masters require backend implementation within active fixture ownership and command limits. Distribution requires separate approval. [Working candidate and evidence](design/consolidated/README.md) [Concept comparison](design/concepts/README.md) · [First proposal](design/REVIEW.md) · [Released interface audit](design/AUDIT.md)
+The first Programmer proposal was rejected on visual and interaction design grounds. The owner selected A for the technical Programmer, B for its logical layout and colour inspector and C for a future Playback wing. The owner approved the consolidated Programmer for the 0.1.1-beta.1 public beta. The next design input is practical use on physical fixtures. Patch, the standalone layout editor, Sequences, Playbacks, Library, Overview and Settings retain their earlier visual treatment. Playback intensity and speed masters require backend implementation within active fixture ownership and command limits. Future releases require separate approval. [Consolidated Programmer and evidence](design/consolidated/README.md) · [Concept comparison](design/concepts/README.md) · [First proposal](design/REVIEW.md) · [Released interface audit](design/AUDIT.md)
 
 ## Subsequent implementation
 

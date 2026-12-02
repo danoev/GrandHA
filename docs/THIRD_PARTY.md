@@ -1,6 +1,6 @@
 # Third-party inventory and attribution
 
-Review date 1 December 2026. Scope includes the installable component, checked-in frontend bundle, artwork, development checkout, research and both release archives. The [licensing decision](LICENSING_REVIEW.md) records the founder's approval and its boundaries.
+Review date 2 December 2026. Scope includes the installable component, checked-in frontend bundle, artwork, development checkout, research and both release archives. The [licensing decision](LICENSING_REVIEW.md) records the founder's approval and its boundaries.
 
 | Item | Relationship to GrandHA | Licence or attribution |
 | --- | --- | --- |
@@ -11,6 +11,7 @@ Review date 1 December 2026. Scope includes the installable component, checked-i
 | Playwright 1.57.0 (Node) / 1.65.2 (Python), Playwright Core | Development browser automation. Browsers and drivers are installed separately. | Apache-2.0 for Playwright. See its own package notices for transitive code. [Playwright](https://github.com/microsoft/playwright) |
 | Prettier 3.6.2, optional fsevents | Development-only formatter and optional Node dependency | MIT as identified in the [lockfile](../frontend/package-lock.json). |
 | pytest, pytest-asyncio, coverage.py, Ruff, mypy, PyYAML, aiohttp | Test, QA and host dependencies. Each environment installs its own pinned versions or the Core-selected requirements. | Installed metadata records MIT for pytest, Ruff, mypy and PyYAML, Apache-2.0 for pytest-asyncio and coverage.py, and Apache-2.0 AND MIT for aiohttp. Upstream distributions retain their notices. |
+| Impeccable by Paul Bakaus, host skill 4.3.1 and engine 0.1.5 | Separately installed design and review tooling. The tracked source contains GrandHA’s adapter, settings and design records. The engine, skill and local caches are excluded from both ZIPs. | Apache-2.0 at the reviewed tag, copyright 2025 Paul Bakaus. [Pinned upstream licence](https://github.com/pbakaus/impeccable/blob/engine-v0.1.5/LICENSE) · [Tool manifest and provenance](design/TOOLING.md) |
 | GitHub Actions, hassfest, HACS validator | Referenced by immutable commit in CI. Executed in the development pipeline. | Each action retains its own licence. [Workflow and source revisions](../.github/workflows/checks.yml) |
 | GNU GPL text | The licence document is included verbatim with its FSF notice. | [Official GNU text](https://www.gnu.org/licenses/gpl-3.0.txt) |
 | Developer Certificate of Origin | Contributor certification referenced in the contribution guide. | [Official DCO 1.1](https://developercertificate.org/) |

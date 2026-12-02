@@ -2,9 +2,9 @@
 
 ## Selected Programmer direction
 
-The selected local Programmer uses Concept A’s workstation layout, Concept B’s spatial plot and colour editing, and one shared working buffer. The separate Playbacks workspace remains the destination for executor assignments. The wider visual rollout awaits owner review. [Consolidated working example](design/consolidated/README.md) [Three working studies and screenshots](design/concepts/README.md) · [Historical Programmer review](design/REVIEW.md)
+The 0.1.1-beta.1 Programmer uses Concept A’s workstation layout, Concept B’s spatial plot and colour editing, and one shared working buffer. The separate Playbacks workspace remains the destination for executor assignments. Physical testing will inform a wider visual rollout. [Consolidated working example](design/consolidated/README.md) · [Three working studies and screenshots](design/concepts/README.md) · [Historical Programmer review](design/REVIEW.md)
 
-## Released workspace in 0.1.0-beta.2
+## Workspace responsibilities in 0.1.1-beta.1
 
 The integration ships one self-contained module. The desktop workspace brings numbered group and preset pools, fixture selection, attribute controls, recording and physical output controls together. Overview provides the first-run patch entry. Users can open the Programmer directly from the workspace navigation. Home Assistant supplies authentication and its theme. Labels, fixture numbers and selection ordinals accompany colour rather than relying on swatches alone.
 

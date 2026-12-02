@@ -1,7 +1,7 @@
 """Public identifiers for the GrandHA integration."""
 
 DOMAIN = "lighting_studio"
-VERSION = "0.1.0-beta.2"
+VERSION = "0.1.1-beta.1"
 ROUTE = "grandha"
 PANEL_ELEMENT = "grandha-panel"
 ASSET = "/lighting_studio_assets/grandha-panel.js"

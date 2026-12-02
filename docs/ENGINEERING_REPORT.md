@@ -1,5 +1,15 @@
 # Engineering report · GrandHA beta
 
+## Consolidated Programmer · 0.1.1-beta.1
+
+The founder approved the consolidated implementation at `c5a4947` for the 0.1.1-beta.1 public pre-release on 2 December 2026. The release preserves the three prototype commits. It installs the production panel from the `lighting_studio` integration and adds reported RGBW/RGBWW components to the existing fixture snapshot. The storage schema, effect entity identities, service definitions, backend scheduling and restoration paths retain their beta.2 implementation.
+
+Fresh local runs passed all 109 integration tests on each of Core 2026.11.0 and 2026.11.3, all 30 frontend tests, the full browser workflows and the installed sidebar check. The six-pendant workflow compared command counters throughout Blind edits and screen simulation, saved and recalled the same programming, assigned it to an executor and preserved a confirmed Live Preview lease across presentations. The single-file panel rebuild matched the distributed module. The manual ZIP contains 22 integration files. [Review exercise and screenshots](design/consolidated/README.md) · [Release notes and artifacts](https://github.com/danoev/GrandHA/releases/tag/0.1.1-beta.1)
+
+A direct upgrade rehearsal on both Core versions loaded the public beta.2 installation ZIP, verified the panel served by that version and replaced the component with the 0.1.1-beta.1 installation ZIP. Six fixture identities, group order, two presets, a layout, a static look, a linked chase, a manual sequence, two executors and non-default settings survived. The version-2 programming store at revision 16 and the Home Assistant automation file stayed byte-identical. The integration config entry and nine registry identities matched across the upgrade. An automation targeting a renamed effect switch produced the same red output at 60% before and after. Two manual Go cues, integration reload and an additional cold restart passed. Startup and reload issued zero lighting commands. [Repeatable upgrade rehearsal](../tests/rehearse_upgrade.py)
+
+Physical response, native fade timing and independent professional usability remain open. The sections below record earlier measurements from the local and first public beta.
+
 **Local beta.1 baseline, 1 December 2026.** The local candidate is suitable for owner evaluation in the simulator and an isolated Home Assistant installation. The programming and automation paths are operational. Physical fixture qualification, independent professional usability and hosted distribution checks remain open.
 
 ## Public beta.2 validation

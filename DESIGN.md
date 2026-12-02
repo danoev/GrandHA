@@ -23,7 +23,7 @@ components:
 ---
 ## Overview
 
-The owner selected Concept A as GrandHA’s visual foundation. The Programmer combines its numbered technical worksheet with Concept B’s spatial fixture view and contextual colour controls. Concept C is the reference for a separate live Playback wing. The local candidate demonstrates the selected direction on the same six-pendant patch as the studies. [Consolidated Programmer and screenshots](docs/design/consolidated/README.md) · [Preserved studies](docs/design/concepts/README.md)
+The owner selected Concept A as GrandHA’s visual foundation. The Programmer combines its numbered technical worksheet with Concept B’s spatial fixture view and contextual colour controls. Concept C is the reference for a separate live Playback wing. The owner approved this direction for 0.1.1-beta.1. The release demonstrates it on the same six-pendant patch as the studies. [Consolidated Programmer and screenshots](docs/design/consolidated/README.md) · [Preserved studies](docs/design/concepts/README.md)
 
 ## Colors
 
@@ -77,4 +77,4 @@ Playbacks already assigns stored looks, effects and sequences to numbered execut
 
 Playback intensity and speed masters are roadmap items. A recorded 60% fixture at a future 50% intensity master would request 30%. The master must scale only the active GrandHA-owned targets and respect command limits, takeover and restoration. The saved values retain their recorded level.
 
-The owner’s next review covers the consolidated Programmer on their usual screen, the usefulness of Split beside the Home Assistant sidebar and whether fixed regions warrant adjustable widths. Applying the visual system across Patch, Library, Sequences, Playbacks and Settings, physical fixture testing, and external release each require separate approval. [Development roadmap](docs/ROADMAP.md)
+The owner approved the consolidated Programmer for public beta 0.1.1-beta.1 on 2 December 2026. Physical fixture trials should inform the next review of Split beside the Home Assistant sidebar and whether operators need adjustable widths. Overview, Patch, the standalone Layouts editor, Library, Sequences, Playbacks and Settings retain their previous visual treatment. A wider redesign and future publications require their own review. [Development roadmap](docs/ROADMAP.md)

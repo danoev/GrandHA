@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import secrets
 import socket
 import sys
@@ -25,7 +26,9 @@ DOMAIN = "lighting_studio"
 class TestHome:
     __test__ = False
 
-    def __init__(self, path: Path, *, colour_temperature: bool = False) -> None:
+    def __init__(
+        self, path: Path, *, colour_temperature: bool = False, runtime_archive: Path | None = None
+    ) -> None:
         self.path = path
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", 0))
@@ -36,7 +39,7 @@ class TestHome:
         self.token = ""
         self.events: list[dict] = []
         # Exercise the same archive layout the project owner installs.
-        with ZipFile(build(path / "release")) as artifact:
+        with ZipFile(runtime_archive or build(path / "release")) as artifact:
             artifact.extractall(path)
         lights = [
             {
@@ -97,6 +100,9 @@ class TestHome:
                 "-c",
                 str(self.path),
                 "--skip-pip",
+                cwd=self.path,
+                # Exercise the installed ZIP, even with the checkout on the test runner's PYTHONPATH.
+                env={key: value for key, value in os.environ.items() if key != "PYTHONPATH"},
                 stdout=log,
                 stderr=log,
                 stdin=asyncio.subprocess.DEVNULL,

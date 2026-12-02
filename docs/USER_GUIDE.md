@@ -1,6 +1,6 @@
 # First rehearsal and owner walkthrough
 
-This walkthrough covers the released 0.1.0-beta.2 controls. For the local consolidated Programmer, follow the [six-pendant Worksheet, Layout and Split exercise](design/consolidated/README.md).
+This walkthrough covers 0.1.1-beta.1. The [six-pendant exercise and screenshots](design/consolidated/README.md) follow a look from Worksheet to Layout, through chase simulation and into a playback page.
 
 Allow about fifteen minutes for the two exercises. The [standalone demo](../demo/README.md) starts with six RGBWW pendants patched, Red, Green and 60% intensity presets, a Kitchen layout and a Christmas executor. On physical equipment start with two non-critical lamps and check Release before extending the group.
 
@@ -17,11 +17,11 @@ Allow about fifteen minutes for the two exercises. The [standalone demo](../demo
 2. Choose **Even**, then **Green**. Invert selects the complement within the current scope. Previous and Next move through that scope. Selecting an area or the full patch establishes a new scope. Only positions 2, 4 and 6 acquire green. The odd fixtures retain their red and every recorded fixture retains its intensity.
 3. Under **Record and recall**, choose **Static look**, enter *Christmas table* as the object name and select **Store**. Choose **Clear programmer**, confirm if prompted, choose *Christmas table* in the recall picker and select **Recall**. Check the alternating colours and six 60% values.
 4. **Clear selection** deselects fixtures and keeps their values. **Clear values** removes temporary values on the selected fixtures. **Update** names the recalled destination. Use **Store** with a new name when you want an independent look.
-5. If you want off lamps to turn on during this look, select the intended fixtures, set **Power** to **On** and select **Set power**. A fixed Programmer look defaults to preserving each fixture's power when no power is programmed. Choose **Preview live snapshot** and confirm to audition. Release restores the touched fixtures where possible. Reapplying an edited live snapshot releases the old lease and starts a new bounded one. The demo directs these actions to simulated lamps.
+5. If you want off lamps to turn on during this look, select the intended fixtures, set **Power** to **On** and select **Set power**. A fixed Programmer look defaults to preserving each fixture's power when no power is programmed. Choose **Live Preview** and confirm to audition. Release restores the touched fixtures where possible. Reapplying an edited live snapshot releases the old lease and starts a new bounded one. The demo directs these actions to simulated lamps.
 
 ## Build a linked Christmas chase
 
-1. In **Programmer**, select the complete Kitchen group, then **Build step effect**. The guided editor can also be opened under **Library → Effects**. Choose the Christmas chase template and check the **Target**. A linked group follows its saved order on the next compile.
+1. In **Programmer**, select the complete Kitchen group, then **Effect Timeline → Edit steps**. The guided editor can also be opened under **Library → Effects**. Choose the Christmas chase template and check the **Target**. A linked group follows its saved order on the next compile.
 2. Use two steps. On each choose **Clear values**, select the **Preset reference** (Red then Green), and enter **60** for intensity. Set the power intent to turn the targets on.
 3. Choose **Fade**, a two-second fade, a three-second hold, repeating palette distribution, forward direction, zero stagger and continuous playback. For this example leave time phase off. Allow a step fallback only if you are willing for a light without native fades to jump.
 4. Choose **Simulate**. The first intended targets alternate red/green across the row. At five seconds the next transition begins, reaching the reversed arrangement at seven seconds. The cycle begins again at ten seconds. Review the warnings and target count.
