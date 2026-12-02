@@ -1,0 +1,482 @@
+/* A single fixture register with local presentation modes. */
+.programmer-workspace .fw-workspace {
+  min-width: 0;
+  min-height: 0;
+  container: fixture-workspace / inline-size;
+  --fw-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --fw-picked: color-mix(in srgb, var(--desk-select) 17%, var(--desk-surface));
+  --fw-rule: color-mix(in srgb, var(--desk-line) 72%, var(--desk-surface));
+  color: var(--desk-ink);
+  background: var(--desk-surface);
+}
+.fw-workspace *,
+.fw-workspace *::before,
+.fw-workspace *::after {
+  box-sizing: border-box;
+}
+.fw-workspace :is(h3, p) {
+  margin: 0;
+}
+.fw-heading,
+.fw-plot-controls,
+.fw-plot-footer,
+.fw-selection > div,
+.fw-area label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.fw-heading {
+  min-height: 48px;
+  padding: 8px 12px;
+  gap: 6px 12px;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--fw-rule);
+}
+.fw-heading h3 {
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+.fw-workspace .fw-key {
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.2;
+  padding: 4px 8px;
+  min-height: 29px;
+  white-space: normal;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--desk-muted);
+  border-radius: 2px;
+}
+.fw-workspace .fw-key:hover:enabled {
+  color: var(--desk-ink);
+  background: var(--desk-raised);
+}
+.fw-switch {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+.fw-switch .fw-key {
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+}
+.fw-switch .fw-key[aria-pressed='true'] {
+  border-bottom-color: var(--desk-select);
+  background: var(--fw-picked);
+  color: var(--desk-ink);
+}
+.fw-workspace :is(input, select) {
+  background: var(--desk-bg);
+  color: var(--desk-ink);
+  min-height: 30px;
+  border: 1px solid var(--desk-line);
+  border-radius: 2px;
+  font: inherit;
+  padding: 3px 6px;
+  min-width: 0;
+}
+.fw-workspace select {
+  max-width: 100%;
+}
+.fw-workspace .desk-empty {
+  padding: 10px 12px;
+  color: var(--desk-muted);
+  font-size: 13px;
+}
+.fw-workspace .desk-empty button {
+  margin-left: 4px;
+}
+.fw-workspace :is(.fw-sheet-scroll, .fw-plot-scroll, .fw-unplaced > div) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--desk-line) transparent;
+}
+.fw-views,
+.fw-views > * {
+  min-width: 0;
+}
+.fw-mode-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.fw-mode-split .fw-plot {
+  border-top: 1px solid var(--desk-line);
+}
+.fw-sheet {
+  --fw-columns: 31px minmax(70px, 1fr) minmax(86px, 0.86fr) minmax(88px, 0.97fr) minmax(40px, 0.37fr);
+}
+.fw-sheet.fw-with-sim {
+  --fw-columns: 31px minmax(70px, 1fr) minmax(86px, 0.86fr) minmax(88px, 0.97fr) minmax(40px, 0.37fr)
+    minmax(42px, 0.4fr);
+}
+.fw-search {
+  display: block;
+  padding: 4px 10px;
+}
+.fw-search input {
+  width: 100%;
+  font-size: 12px;
+}
+.fw-sheet-scroll {
+  max-height: clamp(238px, 40dvh, 470px);
+  overflow: auto;
+}
+.fw-row,
+.fw-column-head {
+  display: grid;
+  grid-template-columns: var(--fw-columns);
+  gap: 7px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+}
+.fw-column-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--desk-raised);
+  color: var(--desk-muted);
+  padding: 7px 9px;
+  font-size: 11px;
+  line-height: 1.15;
+  font-weight: 600;
+  border-bottom: 1px solid var(--desk-line);
+}
+.fw-workspace .fw-row {
+  min-height: 43px;
+  padding: 5px 9px;
+  border: 0;
+  border-bottom: 1px solid var(--fw-rule);
+  border-radius: 0;
+  background: var(--desk-surface);
+  color: var(--desk-ink);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.22;
+  cursor: pointer;
+}
+.fw-workspace .fw-row[aria-pressed='true'] {
+  background: var(--fw-picked);
+  box-shadow: inset 2px 0 var(--desk-select);
+}
+.fw-workspace .fw-row:hover {
+  background: color-mix(in srgb, var(--desk-select) 10%, var(--desk-surface));
+}
+.fw-workspace :is(.fw-node, .fw-row):focus-visible {
+  outline-offset: -3px;
+}
+.fw-ordinal,
+.fw-number,
+.fw-reading,
+.fw-sim-readout,
+.fw-no-sim {
+  font-family: var(--fw-mono);
+  font-variant-numeric: tabular-nums;
+}
+.fw-ordinal,
+.fw-number,
+.fw-no-sim {
+  font-size: 11px;
+  color: var(--desk-muted);
+}
+.fw-row[aria-pressed='true'] .fw-ordinal {
+  font-weight: 700;
+  color: var(--desk-select);
+}
+.fw-identity {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 7px;
+  min-width: 0;
+}
+.fw-identity strong {
+  font-weight: 610;
+  overflow-wrap: anywhere;
+}
+.fw-reading {
+  min-width: 0;
+  font-size: 11.5px;
+}
+.fw-reading > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 4px;
+  overflow-wrap: anywhere;
+}
+.fw-reading small {
+  display: block;
+  font: inherit;
+  font-size: 10.5px;
+  overflow-wrap: anywhere;
+}
+.fw-reading b {
+  font-weight: 650;
+}
+.fw-reading.fw-reported,
+.fw-reading small {
+  color: var(--desk-muted);
+}
+.fw-swatch,
+.fw-sim-readout > i {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  background: var(--sample, var(--desk-raised));
+  border: 1px solid color-mix(in srgb, var(--desk-ink) 22%, transparent);
+}
+.fw-meter {
+  display: block;
+  height: 8px;
+  border: 1px solid var(--desk-line);
+  position: relative;
+  background: var(--desk-bg);
+}
+.fw-meter i {
+  display: block;
+  width: var(--level);
+  height: 100%;
+  background: var(--sample);
+}
+.fw-meter::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to right,
+    transparent 0 calc(10% - 1px),
+    var(--desk-surface) calc(10% - 1px) 10%
+  );
+}
+.fw-sim-readout {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+}
+.fw-selection {
+  padding: 5px 8px 6px;
+  border-top: 1px solid var(--desk-line);
+}
+.fw-selection > div {
+  gap: 1px 2px;
+}
+.fw-selection .fw-area {
+  gap: 4px;
+  padding-top: 4px;
+}
+.fw-area label,
+.fw-plot-controls label {
+  gap: 5px;
+  color: var(--desk-muted);
+  font-size: 11px;
+}
+.fw-workspace .fw-area select,
+.fw-workspace .fw-plot-controls select {
+  font-size: 12px;
+}
+.fw-plot-controls,
+.fw-plot-footer {
+  gap: 4px 8px;
+  padding: 5px 9px;
+  justify-content: space-between;
+}
+.fw-plot-controls label {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.fw-plot-controls select {
+  max-width: 190px;
+}
+.fw-plot-scroll {
+  overflow: auto;
+  max-height: clamp(236px, 39dvh, 445px);
+  background: var(--desk-bg);
+}
+.fw-plot .fw-plot-grid {
+  display: grid;
+  grid-template-columns: 22px repeat(var(--cols), minmax(99px, 1fr));
+  grid-template-rows: 20px repeat(var(--rows), minmax(103px, auto));
+  gap: 0;
+  padding: 0 4px 4px 0;
+  min-width: calc(26px + var(--cols) * 99px);
+}
+.fw-axis {
+  align-content: center;
+  text-align: center;
+  font: 10px var(--fw-mono);
+  color: var(--desk-muted);
+}
+.fw-workspace .fw-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 5px 6px;
+  border: 0;
+  border-top: 1px solid var(--fw-rule);
+  border-left: 1px solid var(--fw-rule);
+  border-radius: 0;
+  background: transparent;
+  color: var(--desk-ink);
+  font-size: 12px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.fw-workspace .fw-node:hover,
+.fw-workspace .fw-node[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--desk-select) 6%, var(--desk-bg));
+}
+.fw-symbol {
+  display: grid;
+  place-items: center;
+  width: 49px;
+  height: 49px;
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--desk-line);
+  border-radius: 50%;
+  background: var(--desk-surface);
+  margin-bottom: 4px;
+}
+.fw-symbol i {
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: var(--sample);
+  opacity: var(--level, 1);
+  z-index: -1;
+}
+.fw-symbol b {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--desk-surface);
+  font: 650 12px var(--fw-mono);
+  color: var(--desk-ink);
+}
+.fw-symbol em {
+  white-space: nowrap;
+  min-width: 2.2ch;
+  position: absolute;
+  top: -4px;
+  left: calc(100% - 2px);
+  background: var(--desk-select);
+  color: var(--desk-bg);
+  font: 650 10px var(--fw-mono);
+  padding: 2px 3px;
+  border-radius: 1px;
+}
+.fw-node[aria-pressed='true'] .fw-symbol {
+  outline: 1px solid var(--desk-select);
+  outline-offset: 2px;
+}
+.fw-node strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+.fw-node small {
+  color: var(--desk-muted);
+  font: 10.5px var(--fw-mono);
+}
+.fw-unplaced {
+  padding: 0 6px;
+}
+.fw-unplaced > div {
+  max-height: 104px;
+  overflow: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.fw-unplaced [aria-pressed='true'] {
+  border-color: var(--desk-select);
+  color: var(--desk-ink);
+  background: var(--fw-picked);
+}
+.fw-plot-footer {
+  border-top: 1px solid var(--fw-rule);
+}
+@container fixture-workspace (min-width:700px) {
+  .fw-mode-split {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  }
+  .fw-mode-split .fw-plot {
+    border-top: 0;
+    border-left: 1px solid var(--desk-line);
+  }
+  .fw-mode-split .fw-meter,
+  .fw-mode-split .fw-meter-label {
+    display: none;
+  }
+  .fw-mode-split .fw-sheet {
+    --fw-columns: 21px minmax(55px, 1fr) minmax(75px, 0.9fr) minmax(80px, 1fr);
+  }
+  .fw-mode-split .fw-with-sim {
+    --fw-columns: 21px minmax(55px, 1fr) minmax(65px, 0.9fr) minmax(72px, 1fr) 44px;
+  }
+}
+@container fixture-workspace (max-width:505px) {
+  .fw-heading {
+    padding: 6px 8px;
+  }
+  .fw-mode-split .fw-sheet-scroll {
+    max-height: 232px;
+  }
+  .fw-sheet {
+    --fw-columns: 20px minmax(44px, 0.94fr) minmax(60px, 0.86fr) minmax(65px, 1fr);
+  }
+  .fw-sheet.fw-with-sim {
+    --fw-columns: 18px minmax(40px, 0.94fr) minmax(55px, 0.86fr) minmax(57px, 1fr) 34px;
+  }
+  .fw-row,
+  .fw-column-head {
+    gap: 4px;
+  }
+  .fw-workspace .fw-row,
+  .fw-column-head {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  .fw-identity {
+    display: grid;
+    gap: 1px;
+  }
+  .fw-identity strong {
+    font-size: 12px;
+  }
+  .fw-meter,
+  .fw-meter-label {
+    display: none;
+  }
+  .fw-reading,
+  .fw-sim-readout {
+    font-size: 10.5px;
+  }
+  .fw-plot-controls {
+    align-items: flex-start;
+  }
+  .fw-plot .fw-plot-grid {
+    grid-template-columns: 18px repeat(var(--cols), minmax(79px, 1fr));
+    min-width: calc(22px + var(--cols) * 79px);
+  }
+}
+@media (pointer: coarse) {
+  .fw-workspace .fw-key,
+  .fw-workspace select {
+    min-height: 40px;
+  }
+  .fw-workspace .fw-row {
+    min-height: 44px;
+  }
+}

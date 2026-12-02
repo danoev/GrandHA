@@ -20,6 +20,10 @@ For a separately authorised distribution, supply the matching versioned source a
 
 On 1 December 2026 the founder authorised a public GitHub repository under the verified personal account `danoev`, a numbered GitHub pre-release, and installation through a Marketplace custom repository. The original GPL-3.0-only decision applies to the distribution. The beta.2 changes introduce official links, version metadata, release verification and documentation. The component directory includes its GPL text and notice so a Marketplace installation preserves them. The editable source and build instructions accompany the installation artifact. The public source and supplied ZIPs are reviewed for development paths, household information and credentials before publication. No new third-party runtime code or artwork is introduced. [Official project](https://github.com/danoev/GrandHA) · [Private security reports](https://github.com/danoev/GrandHA/security/advisories/new)
 
+## Consolidated Programmer beta
+
+On 2 December 2026 the founder approved the consolidated Programmer for public beta 0.1.1-beta.1 through the existing custom Marketplace repository. The release retains the existing GPL-3.0-only selection, copyright notice and independent branding disclaimer. The added Programmer modules and stylesheet build into the installed panel. The new fixture adapter fields expose reported white channels. This release adds no runtime packages, fonts or third-party artwork. Development tooling is recorded in the [third-party inventory](THIRD_PARTY.md). Documentation screenshots use simulator or disposable test-home fixtures. The [release notes](https://github.com/danoev/GrandHA/releases/tag/0.1.1-beta.1) identify the public distribution and corresponding source.
+
 ## Open matters
 
 The name remains provisional and has no recorded trademark clearance. Exclusive rights in individual AI-assisted elements cannot be certified by a dependency audit. The founder has reserved future official releases, wider announcements and any main Marketplace catalogue submission for separate decisions. [Branding policy](BRANDING.md) · [Governance](../GOVERNANCE.md)

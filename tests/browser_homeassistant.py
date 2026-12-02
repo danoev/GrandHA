@@ -4,17 +4,19 @@ Run from the repository root with PYTHONPATH=. and the optional Playwright packa
 The browser profile and generated authentication session exist only for this run.
 """
 
+import argparse
 import asyncio
 import json
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from urllib.parse import urlsplit
 
-from playwright.async_api import async_playwright
+from playwright.async_api import async_playwright, expect
 from test_homeassistant_runtime import TestHome
 
 
-async def check_panel() -> None:
+async def check_panel(*, screenshots: bool = False) -> None:
     with TemporaryDirectory(prefix="grandha-panel-") as tmp:
         home = TestHome(Path(tmp))
         async with home.running():
@@ -39,6 +41,14 @@ async def check_panel() -> None:
                     channel="chrome", executable_path=os.getenv("CHROME_BIN") or None, headless=True
                 )
                 page = await browser.new_page(viewport={"width": 1440, "height": 900})
+
+                async def local_only(route):
+                    if urlsplit(route.request.url).netloc == urlsplit(home.url).netloc:
+                        await route.continue_()
+                    else:
+                        await route.abort()
+
+                await page.route("**/*", local_only)
                 try:
                     # Use the normal HA session issued to this test owner by onboarding.
                     token_json = json.dumps(home.browser_tokens)
@@ -56,8 +66,51 @@ async def check_panel() -> None:
                         boot = await home.call(ws, "lighting_studio/bootstrap")
                         assert len(boot["fixtures"]) == 1
                         assert boot["fixtures"][0]["state"] != "on"
+                        await panel.get_by_role("button", name="Programmer", exact=True).click()
+                        view = panel.locator('[data-act="desk-workspace-view"]')
+                        await view.and_(panel.locator('[data-id="worksheet"]')).click()
+                        fixture = panel.locator('[data-act="desk-fixture"]')
+                        await fixture.focus()
+                        await page.keyboard.press("Space")
+                        assert await fixture.get_attribute("aria-pressed") == "true"
+                        await panel.locator('[data-desk="attrPct"]').fill("42")
+                        await panel.locator('[data-act="desk-intensity"]').click()
+                        await expect(fixture).to_contain_text("42%")
+                        fixture_id = boot["fixtures"][0]["id"]
+                        for mode in ("layout", "worksheet"):
+                            await view.and_(panel.locator(f'[data-id="{mode}"]')).click()
+                            await expect(fixture).to_have_attribute("data-id", fixture_id)
+                            await expect(fixture).to_have_attribute("aria-pressed", "true")
+                            await expect(fixture).to_contain_text("42%")
+                        colours = {}
+                        for theme in ("light", "dark"):
+                            await page.emulate_media(color_scheme=theme)
+                            await expect(panel).to_have_css("color-scheme", theme)
+                            colours[theme] = await panel.locator("main").evaluate(
+                                "el => getComputedStyle(el).color"
+                            )
+                        assert colours["dark"] != colours["light"]
+                        if screenshots:
+                            dest = Path(__file__).resolve().parents[1] / "docs/design/consolidated"
+                            dest.mkdir(parents=True, exist_ok=True)
+                            await panel.get_by_role("heading", name="Programmer", exact=True).click()
+                            await page.mouse.move(4, 4)
+                            await page.screenshot(
+                                path=dest / "home-assistant-sidebar.png", animations="disabled"
+                            )
+                        await page.set_viewport_size({"width": 390, "height": 844})
+                        menu = panel.get_by_role("button", name="Toggle navigation")
+                        await menu.click()
+                        await panel.locator('nav [data-act="ha-menu"]').wait_for()
+                        await page.keyboard.press("Escape")
+                        assert await menu.get_attribute("aria-expanded") == "false"
+                        assert await panel.locator('[data-act="stop-all"]').is_visible()
+                        updated = await home.call(ws, "lighting_studio/bootstrap")
+                        assert updated["fixtures"][0]["state"] == boot["fixtures"][0]["state"]
+                        assert updated["diagnostics"]["commands"] == boot["diagnostics"]["commands"]
+                        assert not updated["playbacks"]
                     print(
-                        "Real Home Assistant sidebar opened; one discovered fixture patched with no light activation."
+                        "Real Home Assistant sidebar passed patch, keyboard selection, shared worksheet/layout values, light/dark themes and phone navigation."
                     )
                 except Exception:
                     print("Last browser location:", page.url.split("?")[0])
@@ -68,4 +121,6 @@ async def check_panel() -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(check_panel())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--screenshots", action="store_true", help="Capture the synthetic test sidebar")
+    asyncio.run(check_panel(screenshots=parser.parse_args().screenshots))

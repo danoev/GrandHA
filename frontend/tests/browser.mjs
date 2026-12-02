@@ -1,4 +1,4 @@
-import { professionallyProgramme, captureProgrammer } from './professional.mjs';
+import { professionallyProgramme, captureProgrammer, checkDeskLibrary } from './professional.mjs';
 /* Run with Playwright installed for development. Launches only synthetic demo fixtures. */
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -23,11 +23,11 @@ const startup = await Promise.race([
   }),
 ]);
 const url = startup[0].match(/http:\/\/127\.0\.0\.1:\d+\//)[0];
-let browser;
+let browser, context;
 const errors = [];
 try {
   browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_BIN });
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'dark' });
+  context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'dark' });
   const page = await context.newPage();
   page.setDefaultTimeout(7000);
   page.on('pageerror', (err) => errors.push(err.message));
@@ -70,7 +70,10 @@ try {
   await nav('Overview');
   await page.locator('.metrics [data-id="Effects"]').click();
   await heading('Effect library');
-  if (process.argv.includes('--screenshots')) await captureProgrammer(page, nav, act, root);
+  const designReview = process.argv.includes('--design-review');
+  const captureDir = designReview ? root + 'docs/design' : null;
+  if (process.argv.includes('--screenshots') || designReview)
+    await captureProgrammer(page, nav, act, root, designReview);
   await nav('Effects');
   await act('edit-effect');
   await heading('Edit effect');
@@ -191,7 +194,7 @@ try {
   await heading('Effect library');
   assert.equal((await state()).effects.find((f) => f.name === 'Browser cues').steps.length, 3);
   console.log('PASS validation, sequence editing, unsaved changes, preview confirmation, save');
-  await professionallyProgramme(page, nav, act, state, root, process.argv.includes('--screenshots'));
+  await professionallyProgramme(page, nav, act, state, captureDir);
   await nav('Settings');
   await page.locator('[data-bind="preview_timeout"]').fill('1');
   await act('save-settings');
@@ -302,10 +305,12 @@ try {
   await heading('Fixture patch');
   await page.keyboard.press('Tab');
   assert.ok(await page.evaluate(() => !!document.querySelector('grandha-panel').shadowRoot.activeElement));
+  await checkDeskLibrary(page, url, act, state, captureDir);
   assert.deepEqual(errors, []);
   console.log('PASS explicit API failure, reconnect and keyboard focus · Chrome ' + browser.version());
 } finally {
-  await browser?.close();
-  server.kill('SIGINT');
+  server.kill('SIGTERM');
   stdout.close();
+  await context?.close();
+  await browser?.close();
 }

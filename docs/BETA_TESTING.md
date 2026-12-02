@@ -1,6 +1,6 @@
 # Beta testing
 
-GrandHA 0.1.0-beta.2 is an experimental GitHub pre-release for controlled household trials. Start with the standalone simulator. For a physical trial, use the numbered Marketplace installation and its matching release notes, a Home Assistant backup and two non-critical lamps. Keep their ordinary controls accessible. Lighting experience is optional. The professional workflow review below specifically calls for someone who programmes lighting. [Installation and rollback](INSTALLATION.md) · [First demonstration](USER_GUIDE.md)
+GrandHA 0.1.1-beta.1 is an experimental GitHub pre-release for controlled household trials. Start with the standalone simulator. For a physical trial, use the numbered Marketplace installation and its matching release notes, a Home Assistant backup and two non-critical lamps. Keep their ordinary controls accessible. Lighting experience is optional. The professional workflow review below specifically calls for someone who programmes lighting. [Installation and rollback](INSTALLATION.md) · [First demonstration](USER_GUIDE.md)
 
 ## Which build to test
 

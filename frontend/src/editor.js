@@ -136,6 +136,23 @@ function stepsEditor(ui) {
       : ''
   }</section>`;
 }
+function compiledTiming(plan) {
+  if (!plan || plan.type === 'static' || !plan.frames.length) return '';
+  const manual = plan.progression === 'manual';
+  const format = (seconds) => Number(seconds.toFixed(2)) + ' s';
+  return `<figure class="compiled-timing"><figcaption>${manual ? 'Manual cues · advance with Go' : 'Cycle timing'}<span>${manual ? 'Nominal durations' : format(plan.cycle_duration)}</span></figcaption>
+    <ol>${plan.frames
+      .map((frame) => {
+        const label = plan.type === 'sequence' ? 'Cue ' + frame.cue_number : 'Step ' + frame.step;
+        const description =
+          label +
+          ' · ' +
+          (manual ? '' : format(frame.at) + ' → ') +
+          format(manual ? frame.duration : frame.at + frame.duration);
+        return `<li style="flex-grow:${Number(frame.duration)}" title="${e(description)}" aria-label="${e(description)}"><span>${e(label)}</span></li>`;
+      })
+      .join('')}</ol></figure>`;
+}
 export function simulation(ui) {
   const d = ui.draft,
     rows = targetRows(d, ui.data),
@@ -159,8 +176,8 @@ export function simulation(ui) {
           )}</small></div>`,
       )
       .join('') || '<p class="muted">Select fixtures to preview.</p>'
-  }</div>
-  <div class="actions">${btn('Simulate', 'simulate', '', 'accent')}${plan?.progression === 'manual' ? btn('Go next simulated cue', 'sim-go') : ''}${btn('Pause', 'pause-sim', '', '', ui.simPlaying ? '' : 'disabled')}${btn('Stop simulation', 'stop-sim', '', '', plan ? '' : 'disabled')}${btn('Restart', 'restart-sim', '', '', plan ? '' : 'disabled')}</div>${plan ? '<small>Cycle ' + e(plan.cycle_duration) + ' s · ' + (d.group_id ? 'Linked group' : 'Fixed fixtures') + '</small>' : ''}${warningList(plan?.warnings)}</section>`;
+  }</div>${ui.view === 'Programmer' ? compiledTiming(plan) : ''}
+  <div class="actions">${btn('Simulate', 'simulate', '', 'accent')}${plan?.progression === 'manual' ? btn('Go next simulated cue', 'sim-go') : ''}${btn('Pause', 'pause-sim', '', '', ui.simPlaying ? '' : 'disabled')}${btn('Stop simulation', 'stop-sim', '', '', plan ? '' : 'disabled')}${btn('Restart', 'restart-sim', '', '', plan ? '' : 'disabled')}</div>${plan && ui.view !== 'Programmer' ? '<small>Cycle ' + e(plan.cycle_duration) + ' s · ' + (d.group_id ? 'Linked group' : 'Fixed fixtures') + '</small>' : ''}${warningList(plan?.warnings)}</section>`;
 }
 export function inspector(ui) {
   const d = ui.draft,
@@ -188,10 +205,23 @@ export function editView(ui) {
   const d = ui.draft,
     k = ui.kind,
     isEffect = k === 'effects';
+  const canUseInProgrammer =
+    ui.programmerEffectEditor && isEffect && !['static', 'sequence'].includes(d.type);
   const noun = { effects: 'effect', fixtures: 'fixture', groups: 'group', presets: 'preset' }[k];
   let contents = '';
-  if (isEffect)
-    contents = `${commonIdentity(d)}<div class="field-grid">${field('Effect type', select('type', d.type, types))}${field('Load template', `<select data-template><option value="">Select a template…</option>${options(Object.fromEntries(Object.keys(templates).map((k) => [k, k])), '')}</select>`)}</div>${targetEditor(ui)}${simulation(ui)}${stepsEditor(ui)}`;
+  if (isEffect) {
+    const type = field('Effect type', select('type', d.type, types));
+    const template = field(
+      'Load template',
+      `<select data-template><option value="">Select a template…</option>${options(Object.fromEntries(Object.keys(templates).map((k) => [k, k])), '')}</select>`,
+    );
+    if (ui.view === 'Programmer') {
+      const metadata = `<details class="effect-details" data-disclosure="effect-meta" ${ui.effectMetaOpen ? 'open' : ''}><summary>Object details</summary><div class="field-grid">${field('Pool number', numeric('number', d.number, 1, 99999, 1, 'Automatic'))}${field('Description', inp('description', d.description, 'text', 'maxlength="500"'))}${template}</div></details>`;
+      contents = `<div class="effect-identity">${field('Name', inp('name', d.name, 'text', 'maxlength="100" required'))}${type}</div>${metadata}${targetEditor(ui)}${simulation(ui)}${stepsEditor(ui)}`;
+    } else {
+      contents = `${commonIdentity(d)}<div class="field-grid">${type}${template}</div>${targetEditor(ui)}${simulation(ui)}${stepsEditor(ui)}`;
+    }
+  }
   if (k === 'groups')
     contents = `${commonIdentity(d)}<section><h3>Fixture order</h3>${selection(ui, d.fixture_ids)}</section>`;
   if (k === 'presets')
@@ -203,6 +233,6 @@ export function editView(ui) {
     <section><h3>Advertised capabilities</h3>${capList(f)}<p class="caption">${e((f.supported_color_modes || []).join(' · '))}</p>${f.members?.length ? `<p>Group members · ${e(f.members.join(', '))}</p>` : ''}<p class="caption">Some integrations do not report group membership. Avoid patching a group alongside its individual lamps.</p></section>
     <section><h3>Fixture limits</h3><div class="field-grid">${field('Maximum brightness (%)', numeric('overrides.max_brightness_pct', d.overrides?.max_brightness_pct, 1, 100, 1, '100'))}${field('Minimum command interval (s)', numeric('overrides.min_interval', d.overrides?.min_interval, 0, 60, 'any', 'Use engine limit'))}</div>${tick('overrides.disable_transition', 'Disable native transitions', d.overrides?.disable_transition)}</section>`;
   }
-  return `<div class="workspace ${isEffect ? 'with-inspector' : ''}"><article class="editor"><div class="section-head"><h2>${e(d.id ? 'Edit ' + noun : 'New ' + noun)}</h2><span class="muted" data-dirty>${ui.dirty ? 'Unsaved changes' : 'Saved definition'}</span></div>${contents}
-  <div class="editor-actions actions">${btn('Save ' + noun, 'save', '', 'accent')}${btn('Cancel', 'cancel')}${isEffect ? btn('Live preview', 'live', '', 'live') : ''}${ui.liveId ? btn('Stop live preview', 'stop-live', '', 'halt') : ''}${d.id ? btn('Delete', 'delete', '', 'danger-link') : ''}</div></article>${isEffect ? inspector(ui) : ''}</div>`;
+  return `<div class="workspace ${isEffect ? 'with-inspector' : ''}"><article class="editor"><div class="section-head"><h2>${e(d.id ? 'Edit ' + noun : 'New ' + noun)}</h2><span class="muted" data-dirty>${ui.dirty ? 'Unsaved changes' : 'Saved definition'}</span></div>${ui.view === 'Programmer' && isEffect ? '<p class="edit-output-mode">Blind editor · changes stay in the draft</p>' : ''}${contents}
+  <div class="editor-actions actions">${canUseInProgrammer ? btn('Use in Programmer', 'use-in-programmer', '', 'accent') : ''}${btn('Save ' + noun, 'save', '', canUseInProgrammer ? '' : 'accent')}${btn('Cancel', 'cancel')}${isEffect ? btn('Live preview', 'live', '', 'live') : ''}${ui.liveId ? btn('Stop live preview', 'stop-live', '', 'halt') : ''}${d.id ? btn('Delete', 'delete', '', 'danger-link') : ''}</div></article>${isEffect ? inspector(ui) : ''}</div>`;
 }

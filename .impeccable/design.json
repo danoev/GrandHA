@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T00:08:32.999863+00:00",
+  "title": "GrandHA consolidated Programmer",
+  "extensions": {
+    "breakpoints": [
+      {
+        "name": "Navigation gets a second row",
+        "value": "1050px"
+      },
+      {
+        "name": "Compact register and banks",
+        "value": "730px"
+      },
+      {
+        "name": "Workspace menu",
+        "value": "700px"
+      },
+      {
+        "name": "Side-by-side Split by central workspace width",
+        "value": "700px"
+      }
+    ],
+    "typographyMeta": {
+      "reading": {
+        "displayName": "Lighting data",
+        "purpose": "Fixture addresses, selection order, cue numbers, channel values and timing"
+      }
+    },
+    "shadows": [],
+    "motion": []
+  },
+  "components": [
+    {
+      "name": "Ordered fixture row",
+      "kind": "button",
+      "description": "A selectable fixture shows reported output and its independent blind values. Selection uses a numbered marker and a pressed state."
+    },
+    {
+      "name": "Preset key",
+      "kind": "button",
+      "description": "The number and name identify reusable attributes. Only a programmed colour supplies the swatch."
+    },
+    {
+      "name": "Compiled timing",
+      "kind": "custom",
+      "description": "Widths represent nominal compiled frame durations. Manual sequences advance on Go."
+    },
+    {
+      "name": "Fixture layout",
+      "kind": "custom",
+      "description": "Named logical patch positions share selection, editing and compiled screen simulation with the worksheet."
+    }
+  ],
+  "narrative": {
+    "overview": "Concept A supplies the workstation, Concept B its shared plot and colour controls, and Concept C the future executor presentation.",
+    "rules": [
+      {
+        "name": "Output boundary",
+        "body": "Selection, editing, compiler timing and screen simulation stay Blind. Live Preview names its targets and offers explicit Release.",
+        "section": "components"
+      }
+    ]
+  }
+}

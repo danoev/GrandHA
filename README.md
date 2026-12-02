@@ -6,9 +6,11 @@ GrandHA is a local lighting programmer for Home Assistant. Select six kitchen pe
 
 > GrandHA is an independent, community-developed lighting control and automation project for Home Assistant. It is not affiliated with, endorsed by, sponsored by or associated with MA Lighting International GmbH or its grandMA product range.
 
-**Experimental beta 0.1.0-beta.2 · GPL-3.0-only.** Designed for Home Assistant Core 2026.11.0 or newer. The tested versions are 2026.11.0 and 2026.11.3 with synthetic lights. Physical fixture testing and independent professional usability assessment are outstanding. The project name remains provisional. [Release notes](https://github.com/danoev/GrandHA/releases/tag/0.1.0-beta.2) · [Compatibility](docs/COMPATIBILITY.md) · [Licensing and branding](docs/LICENSING_REVIEW.md)
+**Experimental beta 0.1.1-beta.1 · GPL-3.0-only.** Designed for Home Assistant Core 2026.11.0 or newer. The tested versions are 2026.11.0 and 2026.11.3 with synthetic lights. Physical fixture testing and independent professional usability assessment are outstanding. The project name remains provisional. [Release notes](https://github.com/danoev/GrandHA/releases/tag/0.1.1-beta.1) · [Compatibility](docs/COMPATIBILITY.md) · [Licensing and branding](docs/LICENSING_REVIEW.md)
 
-![GrandHA Programmer with individual fixture values and recording controls](docs/screenshots/programmer-desktop.png)
+## Review the consolidated Programmer
+
+The beta opens the same programming in a numbered Worksheet, a spatial Layout or a Split view. The demo starts with six synthetic pendants. Change a colour in Blind, simulate a chase, store it and assign it to a playback page. Run `python3 demo/server.py --port 8795` to start the preview. The same Programmer ships in the Marketplace integration. [Open the six-pendant Programmer](http://127.0.0.1:8795/?workspace=programmer&example=alternating) · [Review guide and screenshots](docs/design/consolidated/README.md) · [Original three studies](docs/design/concepts/README.md)
 
 ## Try the Programmer
 
@@ -17,13 +19,13 @@ Run `python3 demo/server.py` from the checkout and open [the local demo](http://
 ## Install in a test Home Assistant
 
 1. Back up Home Assistant. As an administrator, open **Settings → Marketplace → Add from link** and enter `https://github.com/danoev/GrandHA`. Choose **Integration** if prompted. You can also [open GrandHA in My Home Assistant](https://my.home-assistant.io/redirect/marketplace_repository/?owner=danoev&repository=GrandHA&category=integration).
-2. Connect Marketplace to GitHub if prompted. On the GrandHA repository page open **⋮ → Include pre-releases** and confirm. Select **0.1.0-beta.2** under **Install another version** if the main install button does not show the numbered beta.
+2. Connect Marketplace to GitHub if prompted. On the GrandHA repository page open **⋮ → Include pre-releases** and confirm. Select **0.1.1-beta.1** under **Install another version** if the main install button does not show the numbered beta.
 3. Install the beta. If Home Assistant asks for a restart, follow the prompt. Select **Settings → Devices & services → Add integration → GrandHA**. Open the sidebar, patch the intended fixtures and use the Programmer in Blind.
 4. Future eligible pre-releases appear under **Settings → Updates** when the repository includes pre-releases and GitHub is connected. Physical trials should start with two non-critical fixtures.
 
 [Installation, upgrade and rollback](docs/INSTALLATION.md) · [Owner walkthrough](docs/USER_GUIDE.md) · [Automation examples](docs/AUTOMATIONS.md)
 
-## What the candidate includes
+## What the beta includes
 
 - Registry-aware fixture patching, capability checks, ordered groups, selection layouts and numbered preset pools.
 - Blind per-fixture programming, fixed looks, linked effects, recorded cues and manual or timed sequences. RGB, RGBW, RGBWW, Kelvin, brightness and power are independently recordable where supported.

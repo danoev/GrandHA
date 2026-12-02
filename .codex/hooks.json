@@ -1,0 +1,31 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "^(Edit|Write|apply_patch)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "root=$(git rev-parse --show-toplevel) && python3 -I \"$root/scripts/design_hook.py\"",
+            "commandWindows": "for /f \"delims=\" %p in ('git rev-parse --show-toplevel') do @python -I \"%p\\scripts\\design_hook.py\"",
+            "timeout": 5,
+            "statusMessage": "Checking GrandHA panel edits"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "root=$(git rev-parse --show-toplevel) && python3 -I \"$root/scripts/design_hook.py\"",
+            "commandWindows": "for /f \"delims=\" %p in ('git rev-parse --show-toplevel') do @python -I \"%p\\scripts\\design_hook.py\"",
+            "timeout": 30,
+            "statusMessage": "Reviewing edited GrandHA panels"
+          }
+        ]
+      }
+    ]
+  }
+}

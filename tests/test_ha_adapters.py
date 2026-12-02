@@ -88,6 +88,7 @@ async def test_registry_rename_orphan_reassignment_and_capabilities(hass):
         "supported_color_modes": ["color_temp", "rgbw"],
         "supported_features": int(LightEntityFeature.TRANSITION),
         "rgb_color": [32, 60, 80],
+        "rgbw_color": [32, 60, 80, 17],
         "color_mode": "rgbw",
         "brightness": 40,
         "color_temp_kelvin": None,
@@ -104,6 +105,7 @@ async def test_registry_rename_orphan_reassignment_and_capabilities(hass):
     before = fixtures.resolved(patch)
     assert before["available"] and before["supports_brightness"] and before["transition"]
     assert before["supports_color_temp"] and before["supports_color"] and before["color_mode"] == "rgbw"
+    assert before["rgbw_color"] == [32, 60, 80, 17] and before["rgbww_color"] is None
     renamed = entities.async_update_entity("light.lamp", new_entity_id="light.renamed")
     hass.states.async_set(renamed.entity_id, "off", attrs)
     assert fixtures.resolved(patch)["entity_id"] == "light.renamed"

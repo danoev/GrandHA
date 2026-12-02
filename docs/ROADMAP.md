@@ -13,6 +13,10 @@ The initial vertical implementation covers configuration, patching and capabilit
 | 5 | Owner hardware trial and professional review | Test a small non-critical group, record native fade, rate and restoration behaviour, and have a lighting professional complete the operator rubric. |
 | 6 | Candidate for stable release | Address repeatable reliability/accessibility issues, validate supported physical setups, test backup/rollback, and publish release notes and compatibility records after owner approval. |
 
+## Programmer design review
+
+The first Programmer proposal was rejected on visual and interaction design grounds. The owner selected A for the technical Programmer, B for its logical layout and colour inspector and C for a future Playback wing. The owner approved the consolidated Programmer for the 0.1.1-beta.1 public beta. The next design input is practical use on physical fixtures. Patch, the standalone layout editor, Sequences, Playbacks, Library, Overview and Settings retain their earlier visual treatment. Playback intensity and speed masters require backend implementation within active fixture ownership and command limits. Future releases require separate approval. [Consolidated Programmer and evidence](design/consolidated/README.md) · [Concept comparison](design/concepts/README.md) · [First proposal](design/REVIEW.md) · [Released interface audit](design/AUDIT.md)
+
 ## Subsequent implementation
 
 1. Improve compatibility using reproducible physical observations. Prioritise fixture capability correction, safe restoration, external takeover and dispatcher performance before adding transport features.

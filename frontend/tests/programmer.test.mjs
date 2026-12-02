@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Programmer } from '../src/programmer.js';
+import { panelVersion } from '../src/model.js';
 import { environmentInfo, officialUrl, community } from '../src/community.js';
 test('sparse fixture programming survives subset selection and exact store/recall', () => {
   const p = new Programmer();
@@ -33,12 +34,12 @@ test('copy profile excludes private fields, raw errors, local version suffixes a
     diagnostics: {
       warnings: ['192.0.2.1'],
       token: 'secret',
-      version: '0.1.0-beta.2+house-label',
+      version: panelVersion + '+house-label',
       home_assistant_version: '192.0.2.1',
     },
   };
   const txt = environmentInfo(data, false);
-  assert.match(txt, /0\.1\.0-beta\.2/);
+  assert.ok(txt.includes(panelVersion));
   assert.match(txt, /Home Assistant Unavailable/);
   assert.doesNotMatch(txt, /secret|192\.|Household|house-label/);
 });
